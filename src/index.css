@@ -1,0 +1,244 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-dark: #0f0d0b;
+    --panel-dark: #181410;
+    --panel-sub: #231c15;
+    --border-dark: #3d3023;
+    --gold: #d4a84a;
+    --gold-bright: #f3d48d;
+    --crimson: #9c2a2b;
+    --mana: #3a69a1;
+    --mana-bright: #8dbbff;
+    --scroll-track: #120f0c;
+    --scroll-thumb: #3d3023;
+    --scroll-hover: #d4a84a;
+
+    /* Tokens sémantiques universels appliqués à tous les cadres */
+    --co-bg: #0f0d0b;
+    --co-panel: #181410;
+    --co-sub: #231c15;
+    --co-inset: #14100c;
+    --co-deep: #120f0c;
+    --co-elev: #2a2118;
+    --co-grad-from: #291712;
+    --co-grad-to: #140f0c;
+    --co-border: #3d3023;
+    --co-border-subtle: #2f251b;
+    --co-border-strong: #574534;
+    --co-accent: #d4a84a;
+    --co-accent-bright: #f3d48d;
+    --co-accent-soft: #d9c5a3;
+    --co-accent-bg: #2a2215;
+    --co-accent-fg: #120d08;
+    --co-text: #ede3d1;
+    --co-text-soft: #c9b99b;
+    --co-muted: #9e907d;
+    --co-dim: #736552;
+  }
+
+  /* Thème Espionnage & Opérations Tactiques (Contemporain) */
+  :root[data-system="coc"] {
+    --bg-dark: #060b11;
+    --panel-dark: #0c1521;
+    --panel-sub: #132133;
+    --border-dark: #1e354f;
+    --gold: #38bdf8;
+    --gold-bright: #bae6fd;
+    --crimson: #dc2626;
+    --mana: #0284c7;
+    --mana-bright: #7dd3fc;
+    --scroll-track: #050a0f;
+    --scroll-thumb: #1e354f;
+    --scroll-hover: #38bdf8;
+
+    --co-bg: #060b11;
+    --co-panel: #0c1521;
+    --co-sub: #132133;
+    --co-inset: #08101a;
+    --co-deep: #050a11;
+    --co-elev: #182a40;
+    --co-grad-from: #0f2238;
+    --co-grad-to: #070e18;
+    --co-border: #1e354f;
+    --co-border-subtle: #16283d;
+    --co-border-strong: #2c4e73;
+    --co-accent: #38bdf8;
+    --co-accent-bright: #bae6fd;
+    --co-accent-soft: #93c5fd;
+    --co-accent-bg: #0f2740;
+    --co-accent-fg: #06101c;
+    --co-text: #e2ecf7;
+    --co-text-soft: #b6cbe2;
+    --co-muted: #7f9bb8;
+    --co-dim: #546e8a;
+  }
+
+  /* Thème Magie & Grimoire Enchanté (Harry Potter & Animaux Fantastiques) */
+  :root[data-system="hp"] {
+    --bg-dark: #0b0813;
+    --panel-dark: #140f24;
+    --panel-sub: #1e1635;
+    --border-dark: #3b2a66;
+    --gold: #c084fc;
+    --gold-bright: #f5d0fe;
+    --crimson: #be123c;
+    --mana: #7e22ce;
+    --mana-bright: #d8b4fe;
+    --scroll-track: #090611;
+    --scroll-thumb: #3b2a66;
+    --scroll-hover: #c084fc;
+
+    --co-bg: #0b0813;
+    --co-panel: #140f24;
+    --co-sub: #1e1635;
+    --co-inset: #100b1d;
+    --co-deep: #090611;
+    --co-elev: #271d45;
+    --co-grad-from: #271645;
+    --co-grad-to: #100b1d;
+    --co-border: #3b2a66;
+    --co-border-subtle: #2b1e4d;
+    --co-border-strong: #573e94;
+    --co-accent: #c084fc;
+    --co-accent-bright: #f5d0fe;
+    --co-accent-soft: #d8b4fe;
+    --co-accent-bg: #261945;
+    --co-accent-fg: #120921;
+    --co-text: #efe8fc;
+    --co-text-soft: #cbbbe8;
+    --co-muted: #9886bd;
+    --co-dim: #6e5c94;
+  }
+
+  /* Thème Fantasy + Extension Tharnéa (base Fantasy identique, encadrements et titres rose Tharnéa) */
+  :root[data-system="cof_tharnea"] {
+    --bg-dark: #0f0d0b;
+    --panel-dark: #181410;
+    --panel-sub: #231c15;
+    --border-dark: #782966;
+    --gold: #d4a84a;
+    --gold-bright: #f5c2ef;
+    --crimson: #9c2a2b;
+    --mana: #3a69a1;
+    --mana-bright: #f08be0;
+    --scroll-track: #120f0c;
+    --scroll-thumb: #782966;
+    --scroll-hover: #f08be0;
+
+    --co-bg: #0f0d0b;
+    --co-panel: #181410;
+    --co-sub: #231c15;
+    --co-inset: #14100c;
+    --co-deep: #120f0c;
+    --co-elev: #2a2118;
+    --co-grad-from: #261123;
+    --co-grad-to: #140f0c;
+    --co-border: #782966;
+    --co-border-subtle: #4d2244;
+    --co-border-strong: #b8389e;
+    --co-accent: #d4a84a;
+    --co-accent-bright: #f5c2ef;
+    --co-accent-soft: #f08be0;
+    --co-accent-bg: #261123;
+    --co-accent-fg: #1a1208;
+    --co-text: #ede3d1;
+    --co-text-soft: #c9b99b;
+    --co-muted: #9e907d;
+    --co-dim: #736552;
+  }
+
+  html {
+    font-size: 17px;
+    background-color: var(--bg-dark);
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.32;
+    background-color: var(--bg-dark);
+  }
+
+  p, li, dd, td, th {
+    line-height: 1.32;
+  }
+
+  h1, h2, h3, h4, .font-serif-co {
+    font-family: 'Cinzel', Georgia, serif;
+    line-height: 1.22;
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-hover);
+}
+
+/* Slider custom styling */
+input[type=range].slider-ctrl {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  background: var(--bg-dark);
+  border-radius: 5px;
+  outline: none;
+  border: 1px solid var(--border-dark);
+}
+input[type=range].slider-ctrl::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid #ffffff;
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(212,168,74,0.45);
+}
+input[type=range].slider-mana::-webkit-slider-thumb {
+  background: var(--mana-bright);
+  border-color: #ffffff;
+  box-shadow: 0 0 6px rgba(141,187,255,0.7);
+}
+
+/* Print layout for paper A4 character sheet */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 10pt !important;
+    padding: 0 !important;
+  }
+  header, nav, .no-print, button, input[type=range], .v-bar, .no-print-area {
+    display: none !important;
+  }
+  .print-card {
+    background: #ffffff !important;
+    border: 1px solid #444444 !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+    margin-bottom: 8px !important;
+    padding: 8px !important;
+  }
+  h1, h2, h3, h4, b, i, span, small, p {
+    color: #000000 !important;
+  }
+  input, textarea {
+    border: none !important;
+    background: transparent !important;
+    color: #000000 !important;
+    font-weight: bold;
+  }
+}

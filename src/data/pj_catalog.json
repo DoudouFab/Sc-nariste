@@ -1,0 +1,2273 @@
+{
+  "CAR": [
+    "FOR",
+    "DEX",
+    "CON",
+    "INT",
+    "SAG",
+    "CHA"
+  ],
+  "profils": [
+    {
+      "id": "arquebusier",
+      "n": "Arquebusier",
+      "dv": 8,
+      "traits": "Précis, méthodique avec la poudre et les rouages.",
+      "eq": "Pétoire, épée longue, dague, cuir.",
+      "ar": "Armes 1M, distance et poudre. Chemise de maille max."
+    },
+    {
+      "id": "barbare",
+      "n": "Barbare",
+      "dv": 12,
+      "traits": "Instinctif, féroce, rustique et indomptable.",
+      "eq": "Hache à 2 mains, 2 javelots, dague, cuir.",
+      "ar": "Armes contact et jet. Cuir max, bouclier autorisé."
+    },
+    {
+      "id": "barde",
+      "n": "Barde",
+      "dv": 6,
+      "mag": "CHA",
+      "traits": "Charismatique, conteur d'histoires et agile.",
+      "eq": "Rapière, dague, instrument de musique, cuir.",
+      "ar": "Armes légères à 1 main. Cuir renforcé max."
+    },
+    {
+      "id": "chevalier",
+      "n": "Chevalier",
+      "dv": 10,
+      "traits": "Sens du devoir, protecteur juré et honorable.",
+      "eq": "Épée longue, grand bouclier, lance, demi-plaque.",
+      "ar": "Toutes armes contact. Toutes armures et boucliers."
+    },
+    {
+      "id": "druide",
+      "n": "Druide",
+      "dv": 8,
+      "mag": "SAG",
+      "traits": "Gardien de l'équilibre naturel, calme et sage.",
+      "eq": "Bâton, dague, arc court, cuir.",
+      "ar": "Bâton, dague, épieu, arc court. Cuir, bouclier bois."
+    },
+    {
+      "id": "ensorceleur",
+      "n": "Ensorceleur",
+      "dv": 4,
+      "mag": "CHA",
+      "traits": "Fier, imprévisible, magie innée spontanée.",
+      "eq": "Bâton ferré, dague, potion de soin.",
+      "ar": "Dague et bâton uniquement. Aucune armure physique."
+    },
+    {
+      "id": "forgesort",
+      "n": "Forgesort",
+      "dv": 6,
+      "mag": "INT",
+      "traits": "Ingénieux, alchimiste et artisan des arcanes.",
+      "eq": "Dague, marteau, bâton ferré, nécessaire d'artisan.",
+      "ar": "Armes simples, marteau, arbalète. Cuir simple max."
+    },
+    {
+      "id": "guerrier",
+      "n": "Guerrier",
+      "dv": 10,
+      "traits": "Discipline militaire, pragmatique et solide au front.",
+      "eq": "Épée longue, épée 2M, grand bouclier, cotte de mailles.",
+      "ar": "Toutes les armes. Demi-plaque max et bouclier."
+    },
+    {
+      "id": "magicien",
+      "n": "Magicien",
+      "dv": 4,
+      "mag": "INT",
+      "traits": "Érudit, studieux, voué aux secrets des arcanes.",
+      "eq": "Bâton, dague, grimoire, potion de soin.",
+      "ar": "Dague et bâton. Aucune armure physique."
+    },
+    {
+      "id": "moine",
+      "n": "Moine",
+      "dv": 8,
+      "mag": "SAG",
+      "traits": "Ascète, rigoureux, cherchant l'harmonie intérieure.",
+      "eq": "Bâton ferré, chapelet.",
+      "ar": "Aucune armure. Combat dévastateur à mains nues."
+    },
+    {
+      "id": "necromancien",
+      "n": "Nécromancien",
+      "dv": 4,
+      "mag": "INT",
+      "traits": "Fasciné par le trépas, stoïque et sans tabous.",
+      "eq": "Bâton ferré, dague sacrificielle, potion de soin.",
+      "ar": "Dague et bâton. Aucune armure physique."
+    },
+    {
+      "id": "pretre",
+      "n": "Prêtre",
+      "dv": 8,
+      "mag": "SAG",
+      "traits": "Dévoué à son panthéon, pilier spirituel de l'équipe.",
+      "eq": "Masse de guerre, petit bouclier, chemise de mailles.",
+      "ar": "Armes contondantes 1M + arme sacrée. Chemise de mailles, bouclier."
+    },
+    {
+      "id": "rodeur",
+      "n": "Rôdeur",
+      "dv": 8,
+      "traits": "Pisteur aguerri, discret, protecteur des grands espaces.",
+      "eq": "Arc court, carquois, épée longue, dague, cuir renforcé.",
+      "ar": "Armes 1M et distance. Cuir renforcé max."
+    },
+    {
+      "id": "voleur",
+      "n": "Voleur",
+      "dv": 6,
+      "traits": "Agile, opportuniste, esprit vif et observateur.",
+      "eq": "Rapière, 5 dagues, outils de crochetage, cuir.",
+      "ar": "Armes légères 1M, distance. Cuir simple max."
+    }
+  ],
+  "races": [
+    {
+      "id": "demi-elfe",
+      "n": "Demi-elfe",
+      "d": "À la croisée de deux cultures.",
+      "b": {
+        "CON": -2,
+        "SAG": 2
+      },
+      "t": "-2 CON, +2 SAG",
+      "traits": "Diplomate, mélancolique, ouvert et polyvalent.",
+      "cap": [
+        {
+          "n": "Sang mêlé",
+          "t": "Choix d'héritage humain ou elfique."
+        }
+      ],
+      "opts": [
+        {
+          "n": "Instinct de survie (humain)",
+          "t": "Si une attaque amène à 0 PV, dégâts subis divisés par 2 (min 1)."
+        },
+        {
+          "n": "Lumière des étoiles (elfe)",
+          "t": "Vision nocturne sous les étoiles équivalente à une pénombre légère."
+        }
+      ]
+    },
+    {
+      "id": "demi-orque",
+      "n": "Demi-orque",
+      "d": "Force brute issue de son ascendance orque.",
+      "b": {
+        "FOR": 2,
+        "INT": -2,
+        "CHA": -2
+      },
+      "t": "+2 FOR, -2 INT, -2 CHA",
+      "traits": "Direct, loyal envers ses amis, prompt aux réactions vives.",
+      "cap": [
+        {
+          "n": "Vision dans le noir",
+          "t": "Vision dans le noir complet jusqu'à 30 m."
+        }
+      ]
+    },
+    {
+      "id": "elfe-haut",
+      "n": "Elfe (Haut-Elfe)",
+      "d": "Être millénaire gracieux et érudit.",
+      "b": {
+        "FOR": -2,
+        "CHA": 2
+      },
+      "t": "-2 FOR, +2 CHA",
+      "traits": "Esthète, fier, respectueux des traditions sacrées.",
+      "cap": [
+        {
+          "n": "Lumière des étoiles",
+          "t": "La nuit sous les étoiles n'est qu'une pénombre légère."
+        }
+      ]
+    },
+    {
+      "id": "elfe-sylvain",
+      "n": "Elfe sylvain",
+      "d": "Chasseur insaisissable des forêts vierges.",
+      "b": {
+        "FOR": -2,
+        "DEX": 2
+      },
+      "t": "-2 FOR, +2 DEX",
+      "traits": "Farouche, vif et profondément connecté à la nature.",
+      "cap": [
+        {
+          "n": "Sens forestiers",
+          "t": "Lumière des étoiles et +2 en discrétion naturelle."
+        }
+      ]
+    },
+    {
+      "id": "gnome",
+      "n": "Gnome",
+      "d": "Inventeur ingénieux au grand cœur.",
+      "b": {
+        "FOR": -2,
+        "INT": 2
+      },
+      "t": "-2 FOR, +2 INT",
+      "traits": "Curieux, volubile et passionné de mécanismes insolites.",
+      "cap": [
+        {
+          "n": "Don étrange",
+          "t": "Talent inné pour l'esprit ou la magie."
+        }
+      ],
+      "opts": [
+        {
+          "n": "Génie intellectuel (+5 INT)",
+          "t": "+5 à tous les tests basés sur l'Intelligence."
+        },
+        {
+          "n": "Sort inné d'Ensorceleur",
+          "t": "Lance un sort de rang 1 d'Ensorceleur même en armure de mailles."
+        }
+      ]
+    },
+    {
+      "id": "halfelin",
+      "n": "Halfelin",
+      "d": "Petit peuple joyeux, discret et agile.",
+      "b": {
+        "FOR": -2,
+        "DEX": 2
+      },
+      "t": "-2 FOR, +2 DEX",
+      "defb": 1,
+      "traits": "Épicurien, discret et plein de bravoure insoupçonnée.",
+      "cap": [
+        {
+          "n": "Petite taille",
+          "t": "+1 DEF native, +2 discrétion. Armes lourdes restreintes."
+        }
+      ]
+    },
+    {
+      "id": "humain",
+      "n": "Humain",
+      "d": "Polyvalent, déterminé et résilient.",
+      "b": {},
+      "t": "Aucun modificateur",
+      "traits": "Ambitieux, courageux, pionnier et adaptable.",
+      "cap": [
+        {
+          "n": "Instinct de survie",
+          "t": "Si une attaque amène à 0 PV, dégâts divisés par 2 (min 1)."
+        }
+      ]
+    },
+    {
+      "id": "nain",
+      "n": "Nain",
+      "d": "Solide comme la roche et fidèle à sa parole.",
+      "b": {
+        "DEX": -2,
+        "CON": 2
+      },
+      "t": "-2 DEX, +2 CON",
+      "traits": "Tenace, travailleur infatigable, rancunier mais loyal.",
+      "cap": [
+        {
+          "n": "Vision dans le noir",
+          "t": "Vision dans le noir à 30 m et résistance aux poisons."
+        }
+      ]
+    }
+  ],
+  "armes": [
+    {
+      "n": "Dague",
+      "t": "Contact",
+      "dm": "1d4",
+      "crit": "20",
+      "por": "5 m",
+      "props": "Légère, dissimulable, jet possible"
+    },
+    {
+      "n": "Dague de parade / Main-gauche",
+      "t": "Contact",
+      "dm": "1d4",
+      "crit": "20",
+      "por": "5 m",
+      "props": "+1 DEF en main gauche"
+    },
+    {
+      "n": "Stylet / Poignard effilé",
+      "t": "Contact",
+      "dm": "1d4",
+      "crit": "19-20",
+      "por": "5 m",
+      "props": "Perforant, critique 19-20"
+    },
+    {
+      "n": "Bâton de marche",
+      "t": "Contact",
+      "dm": "1d4",
+      "crit": "20",
+      "por": "-",
+      "props": "Contondant, simple"
+    },
+    {
+      "n": "Gourdin rustique",
+      "t": "Contact",
+      "dm": "1d4",
+      "crit": "20",
+      "por": "-",
+      "props": "Contondant, économique"
+    },
+    {
+      "n": "Ceste / Gantelet renforcé",
+      "t": "Contact",
+      "dm": "1d4",
+      "crit": "20",
+      "por": "-",
+      "props": "Mains nues létales"
+    },
+    {
+      "n": "Bâton ferré",
+      "t": "Contact",
+      "dm": "1d6",
+      "crit": "20",
+      "por": "-",
+      "props": "Polyvalente (moine, mage)"
+    },
+    {
+      "n": "Masse d'armes",
+      "t": "Contact",
+      "dm": "1d6",
+      "crit": "20",
+      "por": "-",
+      "props": "Contondante lourde à 1 main"
+    },
+    {
+      "n": "Masse de guerre",
+      "t": "Contact",
+      "dm": "1d6",
+      "crit": "20",
+      "por": "-",
+      "props": "Contondante de soldat"
+    },
+    {
+      "n": "Marteau de guerre",
+      "t": "Contact",
+      "dm": "1d6",
+      "crit": "20",
+      "por": "-",
+      "props": "Contondant d'infanterie"
+    },
+    {
+      "n": "Pic de guerre",
+      "t": "Contact",
+      "dm": "1d6",
+      "crit": "20",
+      "por": "-",
+      "props": "Perforant, perce armures"
+    },
+    {
+      "n": "Hachette de combat",
+      "t": "Contact",
+      "dm": "1d6",
+      "crit": "20",
+      "por": "10 m",
+      "props": "Tranchante maniable, jet possible"
+    },
+    {
+      "n": "Épée courte",
+      "t": "Contact",
+      "dm": "1d6",
+      "crit": "20",
+      "por": "-",
+      "props": "Légère, vive, perforante"
+    },
+    {
+      "n": "Rapière",
+      "t": "Contact",
+      "dm": "1d6",
+      "crit": "19-20",
+      "por": "-",
+      "props": "Arme fine, critique 19-20"
+    },
+    {
+      "n": "Cimeterre / Sabre",
+      "t": "Contact",
+      "dm": "1d6",
+      "crit": "19-20",
+      "por": "-",
+      "props": "Lame courbe, critique 19-20"
+    },
+    {
+      "n": "Coutelas d'abordage",
+      "t": "Contact",
+      "dm": "1d6",
+      "crit": "19-20",
+      "por": "-",
+      "props": "Tranchant court redoutable"
+    },
+    {
+      "n": "Faucille de combat",
+      "t": "Contact",
+      "dm": "1d4",
+      "crit": "20",
+      "por": "-",
+      "props": "Maniable, crochetage"
+    },
+    {
+      "n": "Hache à 1 main",
+      "t": "Contact",
+      "dm": "1d8",
+      "crit": "20",
+      "por": "-",
+      "props": "Tranchante martiale puissante"
+    },
+    {
+      "n": "Épée longue",
+      "t": "Contact",
+      "dm": "1d8",
+      "crit": "20",
+      "por": "-",
+      "props": "Polyvalente classique par excellence"
+    },
+    {
+      "n": "Fléau d'armes",
+      "t": "Contact",
+      "dm": "1d8",
+      "crit": "20",
+      "por": "-",
+      "props": "Articulé : ignore le bonus de bouclier"
+    },
+    {
+      "n": "Morgenstern / Étoile du matin",
+      "t": "Contact",
+      "dm": "1d8",
+      "crit": "20",
+      "por": "-",
+      "props": "Pointes d'acier contondantes"
+    },
+    {
+      "n": "Épée bâtarde",
+      "t": "Contact",
+      "dm": "1d8 (1M) / 1d12 (2M)",
+      "crit": "20",
+      "por": "-",
+      "props": "Maniable à 1 ou 2 mains"
+    },
+    {
+      "n": "Katana",
+      "t": "Contact",
+      "dm": "1d10",
+      "crit": "19-20",
+      "por": "-",
+      "props": "Arme d'exception à 2 mains, crit 19-20"
+    },
+    {
+      "n": "Vivelame elfique",
+      "t": "Contact",
+      "dm": "1d10",
+      "crit": "19-20",
+      "por": "-",
+      "props": "Chef d'œuvre elfique, crit 19-20"
+    },
+    {
+      "n": "Épée à 2 mains",
+      "t": "Contact",
+      "dm": "2d6",
+      "crit": "20",
+      "por": "-",
+      "props": "Colossale à deux mains"
+    },
+    {
+      "n": "Hache à 2 mains",
+      "t": "Contact",
+      "dm": "2d6",
+      "crit": "20",
+      "por": "-",
+      "props": "Deux mains brutale et lourde"
+    },
+    {
+      "n": "Marteau à 2 mains",
+      "t": "Contact",
+      "dm": "2d6",
+      "crit": "20",
+      "por": "-",
+      "props": "Masse colossale à deux mains"
+    },
+    {
+      "n": "Fléau lourd à 2 mains",
+      "t": "Contact",
+      "dm": "2d6",
+      "crit": "20",
+      "por": "-",
+      "props": "Deux mains, ignore bonus bouclier"
+    },
+    {
+      "n": "Lance d'infanterie",
+      "t": "Contact",
+      "dm": "1d8",
+      "crit": "20",
+      "por": "10 m",
+      "props": "Allonge, jet possible"
+    },
+    {
+      "n": "Pique de phalange",
+      "t": "Contact",
+      "dm": "1d10",
+      "crit": "20",
+      "por": "-",
+      "props": "Arme d'hast à deux mains, allonge 3 m"
+    },
+    {
+      "n": "Lance d'arçon (de cavalerie)",
+      "t": "Contact",
+      "dm": "1d10 (x2 charge)",
+      "crit": "20",
+      "por": "-",
+      "props": "Charge montée dévastatrice"
+    },
+    {
+      "n": "Hallebarde / Guisarme",
+      "t": "Contact",
+      "dm": "1d10",
+      "crit": "20",
+      "por": "-",
+      "props": "Arme d'hast tranchante et crochue"
+    },
+    {
+      "n": "Trident",
+      "t": "Contact",
+      "dm": "1d8",
+      "crit": "20",
+      "por": "10 m",
+      "props": "Perforant à trois pointes, jet possible"
+    },
+    {
+      "n": "Fouet d'armes",
+      "t": "Contact",
+      "dm": "1d4",
+      "crit": "20",
+      "por": "5 m",
+      "props": "Allonge, permet de désarmer"
+    },
+    {
+      "n": "Filet de combat",
+      "t": "Distance",
+      "dm": "0 DM",
+      "crit": "-",
+      "por": "5 m",
+      "props": "Entrave la cible sur attaque réussie"
+    },
+    {
+      "n": "Fronde",
+      "t": "Distance",
+      "dm": "1d4",
+      "crit": "20",
+      "por": "20 m",
+      "props": "Cadence rapide, économique"
+    },
+    {
+      "n": "Fronde à bâton",
+      "t": "Distance",
+      "dm": "1d6",
+      "crit": "20",
+      "por": "30 m",
+      "props": "Fronde renforcée à bras de levier"
+    },
+    {
+      "n": "Dards / Shurikens (x5)",
+      "t": "Distance",
+      "dm": "1d3",
+      "crit": "20",
+      "por": "10 m",
+      "props": "Légers, tirs rapides"
+    },
+    {
+      "n": "Javelot",
+      "t": "Distance",
+      "dm": "1d6",
+      "crit": "20",
+      "por": "20 m",
+      "props": "Perforant, jet d'infanterie"
+    },
+    {
+      "n": "Hachette de jet",
+      "t": "Distance",
+      "dm": "1d6",
+      "crit": "20",
+      "por": "10 m",
+      "props": "Équilibrée pour le lancer"
+    },
+    {
+      "n": "Sarbacane",
+      "t": "Distance",
+      "dm": "1d2",
+      "crit": "20",
+      "por": "10 m",
+      "props": "Silencieuse, idéale pour poisons"
+    },
+    {
+      "n": "Arc court",
+      "t": "Distance",
+      "dm": "1d6",
+      "crit": "20",
+      "por": "30 m",
+      "props": "Cadence rapide, utilisable monté"
+    },
+    {
+      "n": "Arc long",
+      "t": "Distance",
+      "dm": "1d8",
+      "crit": "20",
+      "por": "50 m",
+      "props": "FOR min 13 requis, grande portée"
+    },
+    {
+      "n": "Arc composite puissant",
+      "t": "Distance",
+      "dm": "1d8",
+      "crit": "20",
+      "por": "60 m",
+      "props": "Ajoute le Mod. de Force aux dégâts"
+    },
+    {
+      "n": "Arbalète de poing",
+      "t": "Distance",
+      "dm": "1d6",
+      "crit": "20",
+      "por": "10 m",
+      "props": "Dissimulable, 1 main, recharge simple"
+    },
+    {
+      "n": "Arbalète légère",
+      "t": "Distance",
+      "dm": "2d4",
+      "crit": "20",
+      "por": "30 m",
+      "props": "Recharge 1 action simple"
+    },
+    {
+      "n": "Arbalète lourde",
+      "t": "Distance",
+      "dm": "3d4",
+      "crit": "20",
+      "por": "60 m",
+      "props": "Recharge 1 action limitée, puissante"
+    },
+    {
+      "n": "Arbalète à répétition",
+      "t": "Distance",
+      "dm": "1d8",
+      "crit": "20",
+      "por": "25 m",
+      "props": "Chargeur 5 carreaux sans recharger"
+    },
+    {
+      "n": "Pétoire à silex",
+      "t": "Poudre",
+      "dm": "1d10",
+      "crit": "20",
+      "por": "20 m",
+      "props": "Pistolet à poudre, recharge limitée"
+    },
+    {
+      "n": "Tromblon",
+      "t": "Poudre",
+      "dm": "2d4 (zone 5 m)",
+      "crit": "20",
+      "por": "10 m",
+      "props": "Tir conique en éventail dévastateur"
+    },
+    {
+      "n": "Mousquet",
+      "t": "Poudre",
+      "dm": "2d6",
+      "crit": "20",
+      "por": "50 m",
+      "props": "Fusil à poudre, longue portée"
+    },
+    {
+      "n": "Arquebuse lourde",
+      "t": "Poudre",
+      "dm": "3d6",
+      "crit": "20",
+      "por": "80 m",
+      "props": "Arme de siège sur trépied"
+    }
+  ],
+  "armures": [
+    {
+      "n": "Tissu matelassé",
+      "t": "Corps",
+      "def": 1,
+      "props": "Tissu rembourré souple, aucun encombrement"
+    },
+    {
+      "n": "Cuir souple",
+      "t": "Corps",
+      "def": 1,
+      "props": "Vêtement de cuir léger et discret"
+    },
+    {
+      "n": "Cuir",
+      "t": "Corps",
+      "def": 2,
+      "props": "Protection souple en cuir tanné standard"
+    },
+    {
+      "n": "Armure de cuir",
+      "t": "Corps",
+      "def": 2,
+      "props": "Cuir tanné standard"
+    },
+    {
+      "n": "Cuir bouilli renforcé",
+      "t": "Corps",
+      "def": 3,
+      "props": "Plaques de cuir bouilli trempées"
+    },
+    {
+      "n": "Cuir renforcé",
+      "t": "Corps",
+      "def": 3,
+      "props": "Renforts cloutés et lamelles d'acier"
+    },
+    {
+      "n": "Brigandine",
+      "t": "Corps",
+      "def": 4,
+      "props": "Plaques de métal rivetées entre deux toiles fortes"
+    },
+    {
+      "n": "Chemise de mailles",
+      "t": "Corps",
+      "def": 4,
+      "props": "Anneaux de fer couvrant torse et bras"
+    },
+    {
+      "n": "Cotte d'écailles",
+      "t": "Corps",
+      "def": 4,
+      "props": "Écailles de métal rivetées sur cuir"
+    },
+    {
+      "n": "Cuirasse d'acier",
+      "t": "Corps",
+      "def": 4,
+      "props": "Plastron forgé et dossière d'acier poli"
+    },
+    {
+      "n": "Cotte de mailles",
+      "t": "Corps",
+      "def": 5,
+      "props": "Mailles intégrales avec camail et haubert"
+    },
+    {
+      "n": "Demi-plaque",
+      "t": "Corps",
+      "def": 6,
+      "props": "Plaques d'acier articulées"
+    },
+    {
+      "n": "Harnois de plaques feuilletées",
+      "t": "Corps",
+      "def": 7,
+      "props": "Protection lourde d'infanterie d'élite"
+    },
+    {
+      "n": "Plaque complète",
+      "t": "Corps",
+      "def": 8,
+      "props": "Harnois complet sur mesure (Chevalier)"
+    },
+    {
+      "n": "Targe / Rondache",
+      "t": "Bouclier",
+      "def": 1,
+      "props": "Petit bouclier rond fixé à l'avant-bras"
+    },
+    {
+      "n": "Petit bouclier",
+      "t": "Bouclier",
+      "def": 1,
+      "props": "Écu en bois cerclé de fer standard"
+    },
+    {
+      "n": "Grand bouclier",
+      "t": "Bouclier",
+      "def": 2,
+      "props": "Couverture optimale d'infanterie"
+    },
+    {
+      "n": "Pavois d'arbalétrier",
+      "t": "Bouclier",
+      "def": 2,
+      "props": "Grand bouclier d'arrêt posable au sol"
+    },
+    {
+      "n": "Casque de fer simple",
+      "t": "Tête",
+      "def": 0,
+      "props": "Protège contre les traumatismes crâniens"
+    },
+    {
+      "n": "Heaume de chevalier",
+      "t": "Tête",
+      "def": 1,
+      "props": "+1 DEF contre coups critiques"
+    },
+    {
+      "n": "Camail de mailles",
+      "t": "Tête",
+      "def": 0,
+      "props": "Protège le cou et la tête sous casque"
+    }
+  ],
+  "biens": [
+    {
+      "n": "Pack d'aventurier complet",
+      "desc": "Contient sac renforcé, corde 15m & grappin, 5 torches, briquet, 7 rations, gourde 1L, paillasse portable et potion de soin.",
+      "isPack": true
+    },
+    {
+      "n": "Sac à dos renforcé",
+      "desc": "Contenance ~25 kg en toile imperméabilisée robuste."
+    },
+    {
+      "n": "Havresac étanche d'expédition",
+      "desc": "Sacoche hermétique goudronnée avec compartiments étanches."
+    },
+    {
+      "n": "Besace en cuir bandoulière",
+      "desc": "Maniable et discrète, capacité ~8 kg."
+    },
+    {
+      "n": "Sacoche de ceinture",
+      "desc": "Petite pochette en cuir pour bourses, clés ou composants."
+    },
+    {
+      "n": "Bandoulière de potions (6 fioles)",
+      "desc": "Permet de dégainer une potion en action rapide."
+    },
+    {
+      "n": "Bourse de ceinture en cuir",
+      "desc": "Pour transporter en sécurité ses pièces d'or et d'argent."
+    },
+    {
+      "n": "Gourde d'eau en cuir (1L)",
+      "desc": "Pleine d'eau fraîche potable.",
+      "isConsumable": true,
+      "q": 1
+    },
+    {
+      "n": "Outre à vin ou eau (2L)",
+      "desc": "Peau de bouc renforcée doublée de poix."
+    },
+    {
+      "n": "Fiole en verre vide (avec bouchon)",
+      "desc": "Pour prélever liquides alchimiques, acides ou poisons."
+    },
+    {
+      "n": "Bouteille en verre bouchée (75 cl)",
+      "desc": "Contenant rigide pour boissons ou élixirs."
+    },
+    {
+      "n": "Coffre en bois renforcé de fer",
+      "desc": "Fermeture à clé, pour stocker trésors et équipements au camp."
+    },
+    {
+      "n": "Tente (1 couchage)",
+      "desc": "Tente individuelle légère pour 1 personne avec piquets."
+    },
+    {
+      "n": "Tente (2 couchages)",
+      "desc": "Tente de bivouac standard pour 2 compagnons."
+    },
+    {
+      "n": "Tente (4 couchages)",
+      "desc": "Grande tente d'expédition pour 4 aventuriers."
+    },
+    {
+      "n": "Tente (6 couchages)",
+      "desc": "Tente de campement spacieuse pour 6 personnes."
+    },
+    {
+      "n": "Paillasse portable & couverture",
+      "desc": "Couchage rembourré transportable et couverture de voyage."
+    },
+    {
+      "n": "Couverture de laine épaisse",
+      "desc": "Chaude pour les nuits fraîches en extérieur."
+    },
+    {
+      "n": "Hamac de voyage en toile",
+      "desc": "Pour dormir suspendu en forêt à l'abri des bêtes rampantes."
+    },
+    {
+      "n": "Matériel de cuisine de camp",
+      "desc": "Marmite en fonte, trépied pliant, broche et louche."
+    },
+    {
+      "n": "Briquet à silex et amadou",
+      "desc": "Allume un feu rapidement en une seule action."
+    },
+    {
+      "n": "Boîte d'amadou étanche",
+      "desc": "Amadou garanti sec même après une traversée de rivière."
+    },
+    {
+      "n": "Rations de voyage (1 sem.)",
+      "desc": "Vivres de longue conservation (viande séchée, galettes, fruits).",
+      "isConsumable": true,
+      "q": 7
+    },
+    {
+      "n": "Canne à pêche et hameçons",
+      "desc": "Permet de pêcher en rivière ou lac pour subsister."
+    },
+    {
+      "n": "Sel de conservation (1 kg)",
+      "desc": "Pour saler la venaison et conserver les vivres."
+    },
+    {
+      "n": "Torches de résine (x3)",
+      "desc": "Éclairent à 10 m pendant 1 heure chacune.",
+      "isConsumable": true,
+      "q": 3
+    },
+    {
+      "n": "Lanterne à huile",
+      "desc": "Éclairage focalisé de 6h avec fiole (portée 10 m)."
+    },
+    {
+      "n": "Lanterne à capuchon (sourde)",
+      "desc": "Permet de focaliser ou masquer le faisceau en discrétion."
+    },
+    {
+      "n": "Huile à brûler (fiole 6h)",
+      "desc": "Carburant pour lanterne ou amorce incendiaire.",
+      "isConsumable": true,
+      "q": 1
+    },
+    {
+      "n": "Bougies en cire (les 5)",
+      "desc": "Éclairage discret à 3 m, autonomie 2h chacune.",
+      "isConsumable": true,
+      "q": 5
+    },
+    {
+      "n": "Corde (15 m) & grappin",
+      "desc": "Corde de chanvre solide avec grappin d'acier à 4 crochets."
+    },
+    {
+      "n": "Corde de soie (15 m)",
+      "desc": "Extrêmement légère et résistante (charge 400 kg)."
+    },
+    {
+      "n": "Échelle de corde (10 m)",
+      "desc": "Déploiement rapide pour toute l'équipe."
+    },
+    {
+      "n": "Pitons d'escalade en fer (les 10)",
+      "desc": "Point d'ancrage rocheux solide."
+    },
+    {
+      "n": "Marteau et burin d'escalade",
+      "desc": "Pour planter ou desceller des pitons dans la pierre."
+    },
+    {
+      "n": "Pied-de-biche en fer forgé",
+      "desc": "Avantage aux tests de Force pour forcer serrures et portes."
+    },
+    {
+      "n": "Outils de crochetage",
+      "desc": "Jeu de rossignols essentiels pour crocheter les serrures sans malus."
+    },
+    {
+      "n": "Miroir de poche en acier poli",
+      "desc": "Permet de regarder discrètement au coin d'un couloir."
+    },
+    {
+      "n": "Chausse-trappes (sac de 20)",
+      "desc": "Pointes de fer ralentissant les poursuivants."
+    },
+    {
+      "n": "Boussole / Astrolabe",
+      "desc": "Instrument d'orientation précieux en milieu inconnu."
+    },
+    {
+      "n": "Longue-vue en laiton",
+      "desc": "Grossissement optique x4 pour repérer le terrain."
+    },
+    {
+      "n": "Sifflet d'alerte en métal",
+      "desc": "Audible à plus de 500 mètres en cas d'embuscade."
+    },
+    {
+      "n": "Clochettes d'alarme et filin fin",
+      "desc": "Piège d'alerte pour sécuriser le pourtour du bivouac."
+    },
+    {
+      "n": "Bâtons de craie (boîte de 10)",
+      "desc": "Pour marquer son chemin dans les souterrains et donjons."
+    },
+    {
+      "n": "Menottes et clé en acier",
+      "desc": "Entrave solide pour neutraliser un captif."
+    },
+    {
+      "n": "Chaîne en fer (3 m) et cadenas",
+      "desc": "Pour attacher fermement montures ou portes massives."
+    },
+    {
+      "n": "Trousse de maquillage et déguisement",
+      "desc": "Fards, perruque et pigments pour changer d'apparence."
+    },
+    {
+      "n": "Matériel d'écriture complet",
+      "desc": "Plume d'oie, encrier et rouleau de parchemins vierges."
+    },
+    {
+      "n": "Grimoire relié vierge (100 pages)",
+      "desc": "Reliure en cuir pour inscrire sorts, cartes ou chroniques."
+    },
+    {
+      "n": "Outils d'alchimiste portables",
+      "desc": "Cornue, mortier et filtres pour distiller des élixirs."
+    },
+    {
+      "n": "Outils d'herboriste",
+      "desc": "Sécateur, boîte en fer-blanc et presse pour cueillir simples et racines."
+    },
+    {
+      "n": "Trousse de premiers secours",
+      "desc": "Bandages propres, antiseptique et onguents cicatrisants (5 soins).",
+      "isConsumable": true,
+      "q": 5
+    },
+    {
+      "n": "Potion de soins légers",
+      "desc": "Restaure immédiatement 1d8 PV.",
+      "isConsumable": true,
+      "q": 1
+    },
+    {
+      "n": "Potion de soins modérés",
+      "desc": "Restaure immédiatement 2d8 PV.",
+      "isConsumable": true,
+      "q": 1
+    },
+    {
+      "n": "Potion de soins majeurs",
+      "desc": "Restaure immédiatement 3d8 PV.",
+      "isConsumable": true,
+      "q": 1
+    },
+    {
+      "n": "Potion de mana (1d6 PM)",
+      "desc": "Restaure immédiatement 1d6 Points de Mana.",
+      "isConsumable": true,
+      "q": 1
+    },
+    {
+      "n": "Grande potion de mana (2d6 PM)",
+      "desc": "Restaure immédiatement 2d6 Points de Mana.",
+      "isConsumable": true,
+      "q": 1
+    },
+    {
+      "n": "Antidote universel",
+      "desc": "Guérit immédiatement un poison naturel ou toxine.",
+      "isConsumable": true,
+      "q": 1
+    },
+    {
+      "n": "Feu grégeois (flasque)",
+      "desc": "Explose à l'impact en infligeant 2d6 DM de feu en zone.",
+      "isConsumable": true,
+      "q": 1
+    },
+    {
+      "n": "Fiole d'acide concentré",
+      "desc": "Ronge le métal ou inflige 2d6 DM d'acide.",
+      "isConsumable": true,
+      "q": 1
+    },
+    {
+      "n": "Eau bénite (flasque consacrée)",
+      "desc": "Inflige 2d6 DM sacrés aux démons et mort-vivants.",
+      "isConsumable": true,
+      "q": 1
+    },
+    {
+      "n": "Poison de vipère (fiole)",
+      "desc": "Enduit 1 arme : +1d6 DM et inflige l'état Affaibli.",
+      "isConsumable": true,
+      "q": 1
+    },
+    {
+      "n": "Somnifère puissant (fiole)",
+      "desc": "Liquide inodore plongeant une cible dans un sommeil profond.",
+      "isConsumable": true,
+      "q": 1
+    },
+    {
+      "n": "Savon d'argile de voyage",
+      "desc": "Pour l'hygiène et éliminer les odeurs de pisteurs."
+    },
+    {
+      "n": "Vêtements de voyageur robustes",
+      "desc": "Tissu épais avec poches secrètes intérieures."
+    },
+    {
+      "n": "Habits de noble d'apparat",
+      "desc": "Costume brodé de soie conférant de la prestance (+1 CHA)."
+    },
+    {
+      "n": "Manteau d'hiver en fourrure",
+      "desc": "Protège efficacement contre les grands froids."
+    },
+    {
+      "n": "Cape de pluie en toile cirée",
+      "desc": "Garde au sec même sous les pires orages."
+    },
+    {
+      "n": "Bottes de marche renforcées",
+      "desc": "Semelles ferrées tout terrain."
+    },
+    {
+      "n": "Gants de cuir souple",
+      "desc": "Protègent les mains pour manier armes ou cordages."
+    },
+    {
+      "n": "Symbole pieux / Amulette sacrée",
+      "desc": "Symbole du culte pour canaliser la foi divine."
+    },
+    {
+      "n": "Chapelet en bois béni",
+      "desc": "Pour prières, méditations et rituels pieux."
+    },
+    {
+      "n": "Luth d'artisan en érable",
+      "desc": "Instrument mélodieux de prédilection des bardes."
+    },
+    {
+      "n": "Flûte traversière en buis",
+      "desc": "Légère et compacte pour les airs de fête."
+    },
+    {
+      "n": "Tambourin à cymbalettes",
+      "desc": "Donne le rythme lors des marches et veillées."
+    },
+    {
+      "n": "Jeu de cartes de taverne",
+      "desc": "Pour jouer ou tricher lors des haltes au chaud."
+    },
+    {
+      "n": "Dés en os sculpté (lot de 6)",
+      "desc": "Dés à jouer pour passer le temps au bivouac."
+    },
+    {
+      "n": "Carquois avec 20 flèches standard",
+      "desc": "Pour arc court ou arc long.",
+      "isConsumable": true,
+      "q": 20
+    },
+    {
+      "n": "Flèches en argent (lot de 10)",
+      "desc": "Blessent spectres et lycanthropes.",
+      "isConsumable": true,
+      "q": 10
+    },
+    {
+      "n": "Boîte de 20 carreaux d'arbalète",
+      "desc": "Carreaux ferrés pour arbalète légère ou lourde.",
+      "isConsumable": true,
+      "q": 20
+    },
+    {
+      "n": "Carreaux d'arbalète en argent (lot de 10)",
+      "desc": "Carreaux spéciaux contre créatures surnaturelles.",
+      "isConsumable": true,
+      "q": 10
+    },
+    {
+      "n": "Bourse de 20 billes de plomb pour fronde",
+      "desc": "Projectiles lourds et profilés.",
+      "isConsumable": true,
+      "q": 20
+    },
+    {
+      "n": "Corne à poudre et 10 balles de plomb",
+      "desc": "Munitions pour pétoire, mousquet ou tromblon.",
+      "isConsumable": true,
+      "q": 10
+    },
+    {
+      "n": "Paquet de 20 fléchettes de sarbacane",
+      "desc": "Fines pointes prêtes à recevoir des poisons.",
+      "isConsumable": true,
+      "q": 20
+    }
+  ],
+  "sortsCatalogue": [
+    {
+      "n": "Projectile magique",
+      "voie": "Arcanes",
+      "rang": 1,
+      "portee": "30 m (ligne de vue)",
+      "duree": "Instantané",
+      "L": 1,
+      "t": "Flèche d'énergie pure infaillible infligeant [1d6 + Mod. INT] DM magiques à 30 m de portée.",
+      "cibles": "1 créature visible",
+      "test": "Touche automatiquement sans jet d'attaque (infaillible).",
+      "degats": "1d6 + Mod. INT DM de force magique.",
+      "limites": "Bloqué uniquement par un Bouclier d'énergie, un abri total opaque ou une invulnérabilité magique.",
+      "actionCost": "Action Limitée (L)",
+      "nature": "Magie profane — Évocation destructrice (INT)",
+      "composantes": "Verbale (V) + Somatique (S) + Focalisateur arcanique (baguette/bâton optionnel) — traits/explosions très visibles.",
+      "natureDegats": "Magique — Force / Énergie pure (ignore souvent RD physique)",
+      "S": 1
+    },
+    {
+      "n": "Armure de mage",
+      "voie": "Protection",
+      "rang": 1,
+      "portee": "Personnelle (ou contact)",
+      "duree": "1 combat (ou 1 heure)",
+      "L": 1,
+      "t": "Bouclier arcanique invisible accordant un bonus de +4 en DEF pour tout le combat (ou 1 heure).",
+      "cibles": "Soi-même ou 1 allié sans armure lourde",
+      "test": "Aucun test requis.",
+      "degats": "+4 en DEF",
+      "limites": "Ne se cumule pas avec une armure physique (on retient uniquement le meilleur des deux bonus).",
+      "actionCost": "Action Limitée (L)",
+      "nature": "Magie profane — Abjuration & Boucliers arcaniques (INT)",
+      "composantes": "Verbale (V) + Somatique (S) (sauf Bouclier d’énergie en réaction instantanée).",
+      "natureDegats": "Physique — Contondant",
+      "S": 1
+    },
+    {
+      "n": "Arme enflammée",
+      "voie": "Éléments",
+      "rang": 1,
+      "portee": "Contact (ou 5 m)",
+      "duree": "1 combat",
+      "L": 1,
+      "t": "Enchante une arme touchée : inflige +1d6 DM élémentaires de feu pour tout le combat et éclaire comme une torche.",
+      "cibles": "1 arme ou carquois de 20 flèches",
+      "test": "Aucun test requis.",
+      "degats": "+1d6 DM de feu supplémentaires par coup réussi.",
+      "limites": "Ne se cumule pas avec un autre enchantement élémentaire identique sur la même arme.",
+      "actionCost": "Action Limitée (L)",
+      "nature": "Magie profane — Évocation & Invocation élémentaire (INT)",
+      "composantes": "Verbale (V) + Somatique (S) — manifestations élémentaires intenses (chaleur, givre, aura).",
+      "natureDegats": "Magique — Feu (élémentaire)",
+      "S": 1
+    },
+    {
+      "n": "Saut de vent",
+      "voie": "Air",
+      "rang": 1,
+      "portee": "Personnelle ou 10 m (chute)",
+      "duree": "Instantané (1 action)",
+      "L": 1,
+      "t": "Bondit magiquement jusqu'à 15 m (horizontal ou vertical) ou amortit une chute pour soi-même ou un allié à portée sans subir de dégâts.",
+      "cibles": "Soi-même (saut) ou 1 créature consentante (ralentir chute)",
+      "test": "Aucun test requis (réussite automatique).",
+      "degats": "Aucun dégât chiffré (effet tactique, utilitaire ou de contrôle)",
+      "limites": "Poids max transporté : 1 créature de taille moyenne équipée (env. 150 kg). Ne permet pas de rester en vol stationnaire.",
+      "actionCost": "Action Limitée (L)",
+      "nature": "Magie profane — Transmutation & Évocation d’Air/Foudre (CHA)",
+      "composantes": "Verbale (V) + Somatique (S) — manifestations lumineuses et venteuses audibles/visibles.",
+      "natureDegats": "Magique — Dégâts directs",
+      "S": 1
+    },
+    {
+      "n": "Sommeil",
+      "voie": "Envoûtement",
+      "rang": 1,
+      "portee": "20 m",
+      "duree": "1d6 minutes (ou jusqu'au réveil forcé)",
+      "L": 1,
+      "t": "Plonge jusqu'à 1d6 créatures (ou 1 créature dont les PV/NC ne dépassent pas Niveau + Mod. CHA) dans un profond sommeil magique.",
+      "cibles": "Créatures vivantes à 20 m (total PV/DV limité)",
+      "test": "Test de SAG opposé (ou DD 12 + Mod. CHA). Une cible endormie est sans défense (coup critique auto au contact).",
+      "degats": "PV/NC ne dépassent pas Niveau + Mod",
+      "limites": "Tout dégât subi ou une secousse vigoureuse d'un allié (1 action de mouvement) réveille instantanément la cible. Inefficace contre les morts-vivants, elfes (résistance) et golems.",
+      "actionCost": "Action Limitée (L)",
+      "nature": "Magie profane — Enchantement & Contrôle mental (CHA)",
+      "composantes": "Verbale (V : mots captivants) + Somatique (S) — discret visuellement mais audible lors de l’incantation.",
+      "natureDegats": "Aucun dégât direct (Contrôle / Protection / Utilité / Buff)",
+      "S": 1
+    },
+    {
+      "n": "Soins légers",
+      "voie": "Spiritualité",
+      "rang": 1,
+      "portee": "Contact (1,5 m)",
+      "duree": "Instantané",
+      "L": 1,
+      "t": "Imposition des mains : restaure [1d8 + Mod. SAG] PV à un compagnon au contact.",
+      "cibles": "1 compagnon ou allié au contact",
+      "test": "Réussite automatique sur soi ou allié volontaire ; sinon Attaque magique [d20 + Niveau + Mod. SAG] vs DEF ou SAG opposé.",
+      "degats": "[1d8 + Mod. SAG] PV à un compagnon au contact",
+      "limites": "Coûte 1 PM (selon règle de réserve de Mana). Impossible si bâillonné/Asphyxié (composante verbale) ou mains ligotées.",
+      "actionCost": "Action Limitée (L)",
+      "nature": "Magie divine — Guérison & Miracle de vie (SAG)",
+      "composantes": "Verbale (V) + Somatique (S : imposition des mains / bénédiction) + Symbole sacré (M).",
+      "natureDegats": "Aucun dégât (Soin / Restauration de PV)",
+      "S": 1
+    },
+    {
+      "n": "Bénédiction",
+      "voie": "Prière",
+      "rang": 1,
+      "portee": "Contact ou 15-20 m à vue",
+      "duree": "Instantané",
+      "L": 1,
+      "t": "Accorde un bonus de +1 à tous les tests d attaque et de sauvegarde des alliés à portée.",
+      "cibles": "1 allié volontaire à portée",
+      "test": "Réussite automatique sur soi ou allié volontaire ; sinon Attaque magique [d20 + Niveau + Mod. SAG] vs DEF ou SAG opposé.",
+      "degats": "Aucun dégât direct (effet tactique / contrôle / utilitaire)",
+      "limites": "Coûte 1 PM (selon règle de réserve de Mana). Impossible si bâillonné/Asphyxié (composante verbale) ou mains ligotées.",
+      "actionCost": "Action Limitée (L)",
+      "nature": "Magie divine — Prières de soutien & Délivrance (SAG)",
+      "composantes": "Verbale (V : prière audible) + Somatique (S) + Symbole sacré (M).",
+      "natureDegats": "Magique — Dégâts directs",
+      "S": 1
+    },
+    {
+      "n": "Arme d'argent",
+      "voie": "Foi",
+      "rang": 1,
+      "portee": "Contact",
+      "duree": "Combat",
+      "L": 1,
+      "t": "L'arme devient lumineuse et inflige +1d6 DM contre démons et mort-vivants."
+    },
+    {
+      "n": "Rayon débilitant",
+      "voie": "Mort",
+      "rang": 1,
+      "portee": "Contact ou 15-20 m à vue",
+      "duree": "Instantané",
+      "L": 1,
+      "t": "Projette un trait sombre réduisant de -2 la Force de sa victime.",
+      "cibles": "1 créature ciblée",
+      "test": "Réussite automatique sur soi ou allié volontaire ; sinon Attaque magique [d20 + Niveau + Mod. INT] vs DEF ou SAG opposé.",
+      "degats": "Aucun dégât chiffré (effet tactique, utilitaire ou de contrôle)",
+      "limites": "Coûte 1 PM (selon règle de réserve de Mana). Impossible si bâillonné/Asphyxié (composante verbale) ou mains ligotées.",
+      "actionCost": "Action Limitée (L)",
+      "nature": "Magie nécromantique — Énergie négative & Mort (INT)",
+      "composantes": "Verbale (V : litanie funèbre) + Somatique (S) — aura sombre et glaciale perceptible.",
+      "natureDegats": "Aucun dégât direct (Contrôle / Protection / Utilité / Buff)",
+      "S": 1
+    },
+    {
+      "n": "Baies médicinales",
+      "voie": "Nature",
+      "rang": 1,
+      "portee": "Contact ou 15-20 m à vue",
+      "duree": "Instantané",
+      "L": 1,
+      "t": "Enchante 1d6 baies : chacune rend 1 PV quand elle est consommée.",
+      "cibles": "Personnelle (le personnage lui-même)",
+      "test": "Réussite automatique sur soi ou allié volontaire ; sinon Attaque magique [d20 + Niveau + Mod. SAG] vs DEF ou SAG opposé.",
+      "degats": "d 1 PV quand consommée",
+      "limites": "Coûte 1 PM (selon règle de réserve de Mana). Impossible si bâillonné/Asphyxié (composante verbale) ou mains ligotées.",
+      "actionCost": "Action Limitée (L)",
+      "nature": "Magie naturelle / Druidique — Vie, Terre & Guérison (SAG)",
+      "composantes": "Verbale (V) + Somatique (S) + Focalisateur naturel (M : plante, baies ou contact avec la terre).",
+      "natureDegats": "Aucun dégât (Soin / Restauration de PV)",
+      "S": 1
+    },
+    {
+      "n": "Enchevêtrement",
+      "voie": "Végétaux",
+      "rang": 1,
+      "portee": "10 mètres",
+      "duree": "Instantané",
+      "L": 1,
+      "t": "Ronces jaillissantes retenant les ennemis dans une zone de 10 m de diamètre.",
+      "cibles": "1 créature ciblée",
+      "test": "Réussite automatique sur soi ou allié volontaire ; sinon Attaque magique [d20 + Niveau + Mod. SAG] vs DEF ou SAG opposé.",
+      "degats": "Aucun dégât chiffré (effet tactique, utilitaire ou de contrôle)",
+      "limites": "Coûte 1 PM (selon règle de réserve de Mana). Impossible si bâillonné/Asphyxié (composante verbale) ou mains ligotées.",
+      "actionCost": "Action Limitée (L)",
+      "nature": "Magie naturelle / Druidique — Flore & Croissance végétale (SAG)",
+      "composantes": "Verbale (V) + Somatique (S) + Milieu végétal ou graines/racines (fonctionne même en sol nu via magie sauf mention).",
+      "natureDegats": "Aucun dégât direct (Contrôle / Protection / Utilité / Buff)",
+      "S": 1
+    },
+    {
+      "n": "Boule de feu",
+      "voie": "Destruction",
+      "rang": 3,
+      "portee": "30 m (zone 5 m de rayon / 10 m diamètre)",
+      "duree": "Instantané",
+      "L": 1,
+      "t": "Déflagration explosive de 10 m de diamètre infligeant 3d6 + Mod. INT DM de feu à toutes les créatures dans la zone.",
+      "cibles": "Toutes les créatures dans la sphère (alliés inclus !)",
+      "test": "Attaque magique de zone ; les cibles réussissant un test de DEX DD (12 + Mod. INT) ne subissent que la moitié des dégâts.",
+      "degats": "3d6 + Mod. INT DM de feu.",
+      "limites": "En espace clos étroit, le souffle peut rebondir. Enflamme papiers, tissus et huiles non protégés.",
+      "actionCost": "Action Limitée (L)",
+      "nature": "Magie profane — Évocation destructrice (INT)",
+      "composantes": "Verbale (V) + Somatique (S) + Focalisateur arcanique (baguette/bâton optionnel) — traits/explosions très visibles.",
+      "natureDegats": "Magique — Feu (élémentaire)",
+      "S": 1
+    }
+  ],
+  "voies": {
+    "barbare-brute": {
+      "nom": "Voie de la brute",
+      "profil": "barbare",
+      "r": [
+        {
+          "n": "Argument de taille",
+          "t": "Ajoute son Mod. de FOR à ses PV Max et aux tests d'intimidation.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "barbare-primitif": {
+      "nom": "Voie du primitif",
+      "profil": "barbare",
+      "r": [
+        {
+          "n": "Armure de vent",
+          "t": "Sans armure, ajoute son Rang dans cette voie à sa valeur de DEF.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "barbare-rage": {
+      "nom": "Voie de la rage",
+      "profil": "barbare",
+      "r": [
+        {
+          "n": "Rage du berserk",
+          "t": "Furie : gagne +2 en attaque et +1d6 aux DM, mais subit -2 en DEF.",
+          "L": 1,
+          "S": 0
+        }
+      ]
+    },
+    "barbare-pourfendeur": {
+      "nom": "Voie du pourfendeur",
+      "profil": "barbare",
+      "r": [
+        {
+          "n": "Frappe lourde",
+          "t": "Ajoute +2 aux dégâts avec toutes les armes tenues à deux mains.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "barbare-survivant": {
+      "nom": "Voie du survivant",
+      "profil": "barbare",
+      "r": [
+        {
+          "n": "Endurance rustique",
+          "t": "Bonus de +2 en CON pour résister au climat, faim et fatigue.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "guerrier-combat": {
+      "nom": "Voie du combat",
+      "profil": "guerrier",
+      "r": [
+        {
+          "n": "Initiative héroïque",
+          "t": "Ajoute son niveau d'expérience à son score d'Initiative.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "guerrier-resistance": {
+      "nom": "Voie de la résistance",
+      "profil": "guerrier",
+      "r": [
+        {
+          "n": "Robustesse",
+          "t": "Gagne +3 PV max au Rang 1, puis +3 aux rangs 3 et 5.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "guerrier-bouclier": {
+      "nom": "Voie du bouclier",
+      "profil": "guerrier",
+      "r": [
+        {
+          "n": "Maniement du bouclier",
+          "t": "Ajoute +1 supplémentaire à la valeur de DEF de son bouclier.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "guerrier-maitre": {
+      "nom": "Voie du maître d'armes",
+      "profil": "guerrier",
+      "r": [
+        {
+          "n": "Arme de prédilection",
+          "t": "Choisit une arme : bonus permanent de +1 en attaque avec celle-ci.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "guerrier-chef": {
+      "nom": "Voie du chef de guerre",
+      "profil": "guerrier",
+      "r": [
+        {
+          "n": "Ordre de bataille",
+          "t": "Sacrifie son mouvement pour donner +2 en attaque à un allié au contact.",
+          "L": 1,
+          "S": 0
+        }
+      ]
+    },
+    "voleur-spadassin": {
+      "nom": "Voie du spadassin",
+      "profil": "voleur",
+      "r": [
+        {
+          "n": "Attaque en finesse",
+          "t": "Utilise l'Attaque à distance pour frapper avec dague/rapière au contact.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "voleur-assassin": {
+      "nom": "Voie de l'assassin",
+      "profil": "voleur",
+      "r": [
+        {
+          "n": "Attaque sournoise",
+          "t": "+1d6 aux DM au contact si la cible est prise en tenaille ou surprise.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "voleur-aventurier": {
+      "nom": "Voie de l'aventurier",
+      "profil": "voleur",
+      "r": [
+        {
+          "n": "Sens du danger",
+          "t": "Ne peut jamais être pris au dépourvu lors d'un tour de surprise.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "voleur-deplacement": {
+      "nom": "Voie du déplacement",
+      "profil": "voleur",
+      "r": [
+        {
+          "n": "Agilité féline",
+          "t": "Bonus de +2 à tous les tests de DEX acrobatiques ou de saut.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "voleur-roublard": {
+      "nom": "Voie du roublard",
+      "profil": "voleur",
+      "r": [
+        {
+          "n": "Doigts agiles",
+          "t": "Bonus de +2 aux tests de crochetage et d'escamotage à mains nues.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "magicien-destructrice": {
+      "nom": "Voie de la magie destructrice",
+      "profil": "magicien",
+      "r": [
+        {
+          "n": "Projectile magique",
+          "t": "Trait magique infaillible infligeant [1d6 + INT] DM magiques à 30 m.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "magicien-protectrice": {
+      "nom": "Voie de la magie protectrice",
+      "profil": "magicien",
+      "r": [
+        {
+          "n": "Armure de mage",
+          "t": "Protection arcanique accordant un bonus de +4 en DEF pour tout le combat.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "magicien-elementaire": {
+      "nom": "Voie de la magie élémentaire",
+      "profil": "magicien",
+      "r": [
+        {
+          "n": "Arme enflammée",
+          "t": "Enchante une arme : inflige +1d6 DM élémentaires de feu pour le combat.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "magicien-arcanes": {
+      "nom": "Voie de la magie des arcanes",
+      "profil": "magicien",
+      "r": [
+        {
+          "n": "Agrandissement",
+          "t": "Cible agrandie : +2 en FOR et aux DM, mais -2 en DEX.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "magicien-universelle": {
+      "nom": "Voie de la magie universelle",
+      "profil": "magicien",
+      "r": [
+        {
+          "n": "Lumière & Détection",
+          "t": "Illumine un objet à volonté et perçoit la magie dans un rayon de 10 m.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "pretre-foi": {
+      "nom": "Voie de la foi",
+      "profil": "pretre",
+      "r": [
+        {
+          "n": "Arme d'argent",
+          "t": "L'arme sacrée inflige +1d6 DM contre les mort-vivants et démons.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "pretre-priere": {
+      "nom": "Voie de la prière",
+      "profil": "pretre",
+      "r": [
+        {
+          "n": "Bénédiction",
+          "t": "Bénit ses compagnons en leur conférant +1 en attaque pour le combat.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "pretre-spiritualite": {
+      "nom": "Voie de la spiritualité",
+      "profil": "pretre",
+      "r": [
+        {
+          "n": "Soin modéré",
+          "t": "Imposition des mains : restaure [1d8 + SAG] PV à un compagnon au contact.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "pretre-guerresainte": {
+      "nom": "Voie de la guerre sainte",
+      "profil": "pretre",
+      "r": [
+        {
+          "n": "Arme bénie",
+          "t": "Relance tous les résultats de 1 aux dégâts avec son arme sacrée.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "pretre-jugement": {
+      "nom": "Voie du jugement",
+      "profil": "pretre",
+      "r": [
+        {
+          "n": "Châtiment céleste",
+          "t": "Fait choir la foudre divine sur un mécréant pour 1d6 DM sacrés.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "arquebusier-artilleur": {
+      "nom": "Voie de l'artilleur",
+      "profil": "arquebusier",
+      "r": [
+        {
+          "n": "Tir d'artillerie",
+          "t": "Augmente la portée de toutes ses armes à feu de +10 mètres.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "arquebusier-bataille": {
+      "nom": "Voie du champ de bataille",
+      "profil": "arquebusier",
+      "r": [
+        {
+          "n": "Action concertée",
+          "t": "Une fois par tour, l'Arquebusier peut échanger son Initiative avec un allié.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "arquebusier-precision": {
+      "nom": "Voie de la précision",
+      "profil": "arquebusier",
+      "r": [
+        {
+          "n": "Visée millimétrée",
+          "t": "Sacrifie son mouvement pour obtenir un bonus de +2 à son tir à distance.",
+          "L": 1,
+          "S": 0
+        }
+      ]
+    },
+    "arquebusier-explosifs": {
+      "nom": "Voie des explosifs",
+      "profil": "arquebusier",
+      "r": [
+        {
+          "n": "Grenade à poudre",
+          "t": "Lance une bombe improvisée à 15 m infligeant 1d6 DM de zone (rayon 3 m).",
+          "L": 1,
+          "S": 0
+        }
+      ]
+    },
+    "arquebusier-pistolero": {
+      "nom": "Voie du pistolero",
+      "profil": "arquebusier",
+      "r": [
+        {
+          "n": "Dégainer rapide",
+          "t": "Peut dégainer ou ranger son arme à feu comme une action gratuite.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "barde-escrime": {
+      "nom": "Voie de l'escrime",
+      "profil": "barde",
+      "r": [
+        {
+          "n": "Attaque en finesse",
+          "t": "Utilise l'Attaque à distance pour frapper au contact avec une rapière.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "barde-seduction": {
+      "nom": "Voie de la séduction",
+      "profil": "barde",
+      "r": [
+        {
+          "n": "Charme naturel",
+          "t": "Bonus de +2 aux tests de Charisme de persuasion et séduction.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "barde-saltimbanque": {
+      "nom": "Voie du saltimbanque",
+      "profil": "barde",
+      "r": [
+        {
+          "n": "Acrobate",
+          "t": "Bonus de +2 aux tests de DEX pour sauter et garder l'équilibre.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "barde-musique": {
+      "nom": "Voie de la musique",
+      "profil": "barde",
+      "r": [
+        {
+          "n": "Chant du héros",
+          "t": "Air martial : accorde +1 en attaque à tous ses alliés à portée de voix.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "barde-vagabond": {
+      "nom": "Voie du vagabond",
+      "profil": "barde",
+      "r": [
+        {
+          "n": "Savoir universel",
+          "t": "Réussit automatiquement un test d'érudition ou de rumeur par partie.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "chevalier-guerre": {
+      "nom": "Voie de la guerre",
+      "profil": "chevalier",
+      "r": [
+        {
+          "n": "Armure sur mesure",
+          "t": "L'armure est optimisée : gagne +1 en DEF avec les armures métalliques.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "chevalier-cavalier": {
+      "nom": "Voie du cavalier",
+      "profil": "chevalier",
+      "r": [
+        {
+          "n": "Monture fidèle",
+          "t": "Reçoit un destrier dressé pour le combat en parfaite harmonie.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "chevalier-meneur": {
+      "nom": "Voie du meneur d'hommes",
+      "profil": "chevalier",
+      "r": [
+        {
+          "n": "Exhortation",
+          "t": "Donne son Mod. de CHA au jet d'attaque d'un allié au contact.",
+          "L": 1,
+          "S": 0
+        }
+      ]
+    },
+    "chevalier-heros": {
+      "nom": "Voie du héros",
+      "profil": "chevalier",
+      "r": [
+        {
+          "n": "Courage inébranlable",
+          "t": "Immunité totale à la panique et aux effets magiques d'effroi.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "chevalier-noblesse": {
+      "nom": "Voie de la noblesse",
+      "profil": "chevalier",
+      "r": [
+        {
+          "n": "Prestance seigneuriale",
+          "t": "Ajoute son Mod. de CHA à sa valeur d'Initiative.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "druide-animaux": {
+      "nom": "Voie des animaux",
+      "profil": "druide",
+      "r": [
+        {
+          "n": "Ami des bêtes",
+          "t": "Communique avec les animaux et apaise leur hostilité naturelle.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "druide-fauve": {
+      "nom": "Voie du fauve",
+      "profil": "druide",
+      "r": [
+        {
+          "n": "Sens de la bête",
+          "t": "Vision nocturne et odorat fin accordant +2 aux tests de vigilance.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "druide-nature": {
+      "nom": "Voie de la nature",
+      "profil": "druide",
+      "r": [
+        {
+          "n": "Baies médicinales",
+          "t": "Enchante 1d6 baies rendant chacune 1 PV une fois ingérée.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "druide-vegetaux": {
+      "nom": "Voie des végétaux",
+      "profil": "druide",
+      "r": [
+        {
+          "n": "Enchevêtrement",
+          "t": "Ronces jaillissantes immobilisant les ennemis dans une zone de 10 m.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "druide-elements": {
+      "nom": "Voie des éléments",
+      "profil": "druide",
+      "r": [
+        {
+          "n": "Bourrasque",
+          "t": "Souffle puissant capable de déséquilibrer ou repousser une cible.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "ensorceleur-air": {
+      "nom": "Voie de l'air",
+      "profil": "ensorceleur",
+      "r": [
+        {
+          "n": "Saut de vent",
+          "t": "Bondit jusqu'à 15 m ou amortit une chute sans subir de dégâts.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "ensorceleur-divination": {
+      "nom": "Voie de la divination",
+      "profil": "ensorceleur",
+      "r": [
+        {
+          "n": "6ème sens",
+          "t": "Prévoit les événements : bonus de +1 en Initiative et en DEF par rang.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "ensorceleur-envouteur": {
+      "nom": "Voie de l'envoûteur",
+      "profil": "ensorceleur",
+      "r": [
+        {
+          "n": "Sommeil",
+          "t": "Plonge une créature humanoïde dans un profond sommeil magique.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "ensorceleur-invocation": {
+      "nom": "Voie de l'invocation",
+      "profil": "ensorceleur",
+      "r": [
+        {
+          "n": "Serviteur invisible",
+          "t": "Matérialise une force invisible capable d'effectuer des tâches légères.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "ensorceleur-sang": {
+      "nom": "Voie du sang magique",
+      "profil": "ensorceleur",
+      "r": [
+        {
+          "n": "Flammes spontanées",
+          "t": "Enflamme un objet ou crée une gerbe d'étincelles au contact.",
+          "L": 0,
+          "S": 1
+        }
+      ]
+    },
+    "forgesort-artefacts": {
+      "nom": "Voie des artefacts",
+      "profil": "forgesort",
+      "r": [
+        {
+          "n": "Objet renforcé",
+          "t": "Améliore une arme (+1 att) ou armure (+1 DEF) pour la journée.",
+          "L": 1,
+          "S": 0
+        }
+      ]
+    },
+    "forgesort-elixirs": {
+      "nom": "Voie des élixirs",
+      "profil": "forgesort",
+      "r": [
+        {
+          "n": "Élixir de vigueur",
+          "t": "Fabrique une potion conférant +2 aux jets de FOR ou DEX temporairement.",
+          "L": 1,
+          "S": 0
+        }
+      ]
+    },
+    "forgesort-metal": {
+      "nom": "Voie du métal",
+      "profil": "forgesort",
+      "r": [
+        {
+          "n": "Arme fétiche",
+          "t": "Le marteau ou l'arme du Forgesort inflige +1d6 DM d'énergie arcanique.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "forgesort-runes": {
+      "nom": "Voie des runes",
+      "profil": "forgesort",
+      "r": [
+        {
+          "n": "Rune de garde",
+          "t": "Grave une rune qui explose au passage d'un ennemi (2d6 DM).",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "forgesort-automates": {
+      "nom": "Voie des automates",
+      "profil": "forgesort",
+      "r": [
+        {
+          "n": "Familier mécanique",
+          "t": "Construit un petit automate d'espionnage agile et discret.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "moine-energie": {
+      "nom": "Voie de l'énergie vitale",
+      "profil": "moine",
+      "r": [
+        {
+          "n": "Corps de fer",
+          "t": "Armure naturelle égale à son Modificateur de Sagesse.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "moine-maitrise": {
+      "nom": "Voie de la maîtrise",
+      "profil": "moine",
+      "r": [
+        {
+          "n": "Frappe à mains nues",
+          "t": "Les coups à mains nues infligent 1d6 DM réels (au lieu de 1d4 temporaires).",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "moine-meditation": {
+      "nom": "Voie de la méditation",
+      "profil": "moine",
+      "r": [
+        {
+          "n": "Sérénité",
+          "t": "Immunité totale aux provocations, paniques et illusions déstabilisantes.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "moine-vent": {
+      "nom": "Voie du vent",
+      "profil": "moine",
+      "r": [
+        {
+          "n": "Foulée rapide",
+          "t": "La vitesse de déplacement du moine augmente de +5 mètres par tour.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "moine-combat": {
+      "nom": "Voie du combat loyal",
+      "profil": "moine",
+      "r": [
+        {
+          "n": "Déviation de projectiles",
+          "t": "Dévie une flèche ou projectile avec un test de DEX opposé réussi.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "necromancien-mort": {
+      "nom": "Voie de la mort",
+      "profil": "necromancien",
+      "r": [
+        {
+          "n": "Rayon débilitant",
+          "t": "Projette un trait sombre réduisant de -2 la Force de sa victime.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "necromancien-outretombe": {
+      "nom": "Voie de l'outre-tombe",
+      "profil": "necromancien",
+      "r": [
+        {
+          "n": "Animation des morts",
+          "t": "Anime le squelette ou cadavre d'une créature morte récemment.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "necromancien-sombre": {
+      "nom": "Voie de la sombre magie",
+      "profil": "necromancien",
+      "r": [
+        {
+          "n": "Terreur spectrale",
+          "t": "Frappe d'effroi une cible qui subit -2 à toutes ses actions.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "necromancien-demon": {
+      "nom": "Voie du démon",
+      "profil": "necromancien",
+      "r": [
+        {
+          "n": "Pacte ténébreux",
+          "t": "Sacrifie 2 PV pour obtenir +3 sur son prochain test d'attaque magique.",
+          "L": 0,
+          "S": 1
+        }
+      ]
+    },
+    "necromancien-putrefaction": {
+      "nom": "Voie de la putréfaction",
+      "profil": "necromancien",
+      "r": [
+        {
+          "n": "Toucher putride",
+          "t": "Attaque magique au contact infligeant 1d6 DM d'acide et décomposition.",
+          "L": 1,
+          "S": 1
+        }
+      ]
+    },
+    "rodeur-archer": {
+      "nom": "Voie de l'archer",
+      "profil": "rodeur",
+      "r": [
+        {
+          "n": "Tir parfait",
+          "t": "Ignore les pénalités de tir liées à la portée ou au vent pour son prochain jet.",
+          "L": 1,
+          "S": 0
+        }
+      ]
+    },
+    "rodeur-animal": {
+      "nom": "Voie du compagnon animal",
+      "profil": "rodeur",
+      "r": [
+        {
+          "n": "Fidèle compagnon",
+          "t": "Reçoit un loup ou rapace loyal qui combat à ses côtés.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "rodeur-escarmouche": {
+      "nom": "Voie de l'escarmouche",
+      "profil": "rodeur",
+      "r": [
+        {
+          "n": "Attaque éclair",
+          "t": "Ajoute son Mod. de DEX en attaque et aux DM lors d'un assaut éclair au contact.",
+          "L": 1,
+          "S": 0
+        }
+      ]
+    },
+    "rodeur-survie": {
+      "nom": "Voie de la survie",
+      "profil": "rodeur",
+      "r": [
+        {
+          "n": "Sens affûtés",
+          "t": "Bonus de +2 à tous les tests de pistage, de survie et d'orientation.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    },
+    "rodeur-traqueur": {
+      "nom": "Voie du traqueur",
+      "profil": "rodeur",
+      "r": [
+        {
+          "n": "Ennemi juré",
+          "t": "Choisit un type d'ennemi : gagne +1d6 aux DM physiques contre lui.",
+          "L": 0,
+          "S": 0
+        }
+      ]
+    }
+  }
+}
