@@ -167,6 +167,10 @@ function createDefaultLevelUps(
 
 const STORAGE_API_BASE_KEY = 'co_api_base_url_v1';
 
+function isAiStudioProxyHost(url: string): boolean {
+  return /^https?:\/\/ais-(dev|pre)-[^/]+\.run\.app/i.test(url.trim());
+}
+
 function getInitialApiBaseUrl(): string {
   if (typeof window !== 'undefined') {
     try {
@@ -174,12 +178,19 @@ function getInitialApiBaseUrl(): string {
       const paramApi = params.get('api');
       if (paramApi && /^https?:\/\//i.test(paramApi.trim())) {
         const cleaned = paramApi.trim().replace(/\/+$/, '');
-        localStorage.setItem(STORAGE_API_BASE_KEY, cleaned);
-        return cleaned;
+        if (!isAiStudioProxyHost(cleaned)) {
+          localStorage.setItem(STORAGE_API_BASE_KEY, cleaned);
+          return cleaned;
+        }
       }
       const saved = localStorage.getItem(STORAGE_API_BASE_KEY);
       if (saved && /^https?:\/\//i.test(saved.trim())) {
-        return saved.trim().replace(/\/+$/, '');
+        const cleaned = saved.trim().replace(/\/+$/, '');
+        if (isAiStudioProxyHost(cleaned)) {
+          localStorage.removeItem(STORAGE_API_BASE_KEY);
+          return '';
+        }
+        return cleaned;
       }
     } catch {}
   }
@@ -624,6 +635,15 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
       if (err?.name === 'AbortError') {
         throw new Error(
           'La requête a expiré (serveur IA trop long à répondre). Cliquez à nouveau sur Générer.'
+        );
+      }
+      const msg = String(err?.message || '');
+      if (err?.name === 'TypeError' || /failed to fetch|networkerror|load failed/i.test(msg)) {
+        setShowApiConfig(true);
+        throw new Error(
+          apiBaseUrl
+            ? `Impossible de joindre le serveur API (${apiBaseUrl}) : vérifiez que ce serveur Node autorise le CORS et n’est pas protégé par une authentification Google (les URL AI Studio doivent être ouvertes directement dans un onglet, pas comme serveur API externe).`
+            : 'Connexion au serveur impossible (erreur réseau). Vérifiez votre connexion ou rechargez la page.'
         );
       }
       throw err;
@@ -1518,55 +1538,100 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
         </nav>
       </div>
 
-      {/* Bandeau info hébergement statique (GitHub Pages) sans serveur API connecté */}
-      {(isStaticGithubHost || showApiConfig) && !apiBaseUrl && (
+      {/* Bandeau info hébergement statique (GitHub Pages) / configuration serveur API */}
+      {(isStaticGithubHost || showApiConfig || !!apiBaseUrl) && (
         <div className="rounded-xl border border-amber-500/40 bg-amber-950/30 p-3.5 text-xs text-amber-100 space-y-2.5 no-print">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="space-y-0.5">
               <p className="font-bold text-amber-200">
-                Mode consultation locale (GitHub Pages sans serveur IA)
+                {apiBaseUrl
+                  ? `Serveur API externe connecté : ${apiBaseUrl}`
+                  : 'Mode consultation locale (GitHub Pages sans serveur IA)'}
               </p>
               <p className="text-[11px] text-amber-200/85">
-                L’interface, vos scénarios enregistrés et l’export PDF fonctionnent ici. Pour générer ou adapter des scénarios par IA (sinon erreur 405), utilisez l’URL de l’application avec serveur ou connectez un serveur API :
+                {apiBaseUrl
+                  ? 'Les requêtes IA sont envoyées vers ce serveur Node externe.'
+                  : 'L’interface, vos scénarios enregistrés et l’export PDF fonctionnent ici. Pour générer avec l’IA, ouvrez directement votre URL AI Studio partagée dans le navigateur, ou connectez un serveur Node public (Render, Railway, Cloud Run…) :'}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowApiConfig((v) => !v)}
-              className="px-2.5 py-1 rounded-md border border-amber-400/50 bg-amber-900/40 hover:bg-amber-900/70 text-[11px] font-semibold cursor-pointer shrink-0"
-            >
-              {showApiConfig ? 'Masquer' : 'Configurer un serveur API'}
-            </button>
-          </div>
-          {showApiConfig && (
-            <div className="flex flex-col sm:flex-row gap-2 pt-1">
-              <input
-                type="url"
-                value={apiUrlDraft}
-                onChange={(e) => setApiUrlDraft(e.target.value)}
-                placeholder="https://mon-serveur-scenarios.exemple.com"
-                className="flex-1 px-3 py-1.5 rounded-lg bg-[var(--co-inset)] border border-[var(--co-border)] text-xs text-[var(--co-text)]"
-              />
+            <div className="flex items-center gap-2 shrink-0">
+              {apiBaseUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setApiBaseUrl('');
+                    setApiUrlDraft('');
+                    try {
+                      localStorage.removeItem(STORAGE_API_BASE_KEY);
+                    } catch {}
+                    setApiError(null);
+                    onShowToast('Serveur API externe déconnecté.');
+                  }}
+                  className="px-2.5 py-1 rounded-md border border-red-400/40 bg-red-950/40 hover:bg-red-900/50 text-[11px] font-semibold text-red-200 cursor-pointer"
+                >
+                  Effacer
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => {
-                  const cleaned = apiUrlDraft.trim().replace(/\/+$/, '');
-                  if (cleaned && !/^https?:\/\//i.test(cleaned)) {
-                    onShowToast('L’URL du serveur doit commencer par http:// ou https://');
-                    return;
-                  }
-                  setApiBaseUrl(cleaned);
-                  try {
-                    if (cleaned) localStorage.setItem(STORAGE_API_BASE_KEY, cleaned);
-                    else localStorage.removeItem(STORAGE_API_BASE_KEY);
-                  } catch {}
-                  setApiError(null);
-                  onShowToast(cleaned ? 'Serveur API enregistré.' : 'URL serveur réinitialisée.');
-                }}
-                className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#1a1208] text-xs font-bold cursor-pointer shrink-0"
+                onClick={() => setShowApiConfig((v) => !v)}
+                className="px-2.5 py-1 rounded-md border border-amber-400/50 bg-amber-900/40 hover:bg-amber-900/70 text-[11px] font-semibold cursor-pointer shrink-0"
               >
-                Enregistrer
+                {showApiConfig ? 'Masquer' : apiBaseUrl ? 'Modifier' : 'Configurer un serveur API'}
               </button>
+            </div>
+          </div>
+          {showApiConfig && (
+            <div className="space-y-2 pt-1">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="url"
+                  value={apiUrlDraft}
+                  onChange={(e) => setApiUrlDraft(e.target.value)}
+                  placeholder="https://mon-serveur-scenarios.onrender.com"
+                  className="flex-1 px-3 py-1.5 rounded-lg bg-[var(--co-inset)] border border-[var(--co-border)] text-xs text-[var(--co-text)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const cleaned = apiUrlDraft.trim().replace(/\/+$/, '');
+                    if (cleaned && !/^https?:\/\//i.test(cleaned)) {
+                      onShowToast('L’URL du serveur doit commencer par http:// ou https://');
+                      return;
+                    }
+                    if (cleaned && isAiStudioProxyHost(cleaned)) {
+                      setApiError(
+                        'Cette adresse AI Studio (ais-dev / ais-pre) est protégée par votre compte Google : elle ne peut pas servir d’API depuis GitHub Pages (cela déclenche « Failed to fetch »). Ouvrez plutôt cette adresse directement dans un nouvel onglet pour utiliser l’application complète.'
+                      );
+                      return;
+                    }
+                    setApiBaseUrl(cleaned);
+                    try {
+                      if (cleaned) localStorage.setItem(STORAGE_API_BASE_KEY, cleaned);
+                      else localStorage.removeItem(STORAGE_API_BASE_KEY);
+                    } catch {}
+                    setApiError(null);
+                    onShowToast(cleaned ? 'Serveur API enregistré.' : 'URL serveur réinitialisée.');
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#1a1208] text-xs font-bold cursor-pointer shrink-0"
+                >
+                  Enregistrer
+                </button>
+              </div>
+              {apiUrlDraft.trim() && isAiStudioProxyHost(apiUrlDraft) && (
+                <p className="text-[11px] text-amber-200">
+                  Astuce : ouvrez directement{' '}
+                  <a
+                    href={apiUrlDraft.trim()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline font-bold text-white"
+                  >
+                    {apiUrlDraft.trim()}
+                  </a>{' '}
+                  dans un onglet au lieu de le coller ici.
+                </p>
+              )}
             </div>
           )}
         </div>
