@@ -17,7 +17,7 @@ export const PWAInstallButton: React.FC = () => {
     if (isInstallable) {
       const accepted = await install();
       if (accepted) {
-        success("Application installée ! Retrouvez « CO Compagnon » sur votre écran d'accueil.");
+        success("Application installée ! Retrouvez « Scénarios CO » sur votre écran d'accueil.");
       } else {
         info("Installation annulée. Vous pouvez réessayer à tout moment.");
       }
@@ -46,8 +46,7 @@ export const PWAInstallButton: React.FC = () => {
         }
       >
         <Download className="w-3.5 h-3.5 text-[#86efac]" />
-        <span className="hidden sm:inline">Installer l&apos;appli</span>
-        <span className="sm:hidden">Installer</span>
+        <span>Installer</span>
       </button>
 
       {showGuideModal && (
@@ -60,18 +59,18 @@ export const PWAInstallButton: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <img
                   src="/Mon-Compagnon/pwa-192x192.png"
-                  alt="Icône CO Compagnon"
-                  className="w-10 h-10 rounded-xl border border-[var(--co-accent)]/60 shadow-sm shrink-0"
+                  alt="Logo Créateur de Scénarios"
+                  className="w-11 h-11 rounded-xl border border-[var(--co-accent)]/70 shadow-md shrink-0 bg-[#100903]"
                 />
                 <div>
                   <h3 className="font-serif-co text-base font-bold text-[var(--co-accent-bright)]">
-                    Installer l&apos;application
+                    Installer Créateur de Scénarios
                   </h3>
                   <p className="text-[11px] text-[var(--co-muted)]">
-                    Accès plein écran &amp; données disponibles hors-ligne
+                    Application autonome, icône sur l&apos;écran d&apos;accueil &amp; accès hors-ligne
                   </p>
                 </div>
               </div>

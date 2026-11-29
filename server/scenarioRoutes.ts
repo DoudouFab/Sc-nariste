@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
+import { THARNEA_ARTIFACTS, THARNEA_MONSTERS } from '../src/data/tharneaSupplement';
 
 const router = Router();
 
@@ -21,24 +22,58 @@ function getGeminiClient(): GoogleGenAI {
   });
 }
 
-function describeMode(mode: string, tharneaDominancePct?: number): string {
+function buildTharneaCatalogDigest(
+  mode: string,
+  tharneaDominancePct?: number,
+  includeTharneaCatalog = true
+): string {
+  if (mode !== 'cof_tharnea') return '';
+  const thPct = Math.max(0, Math.min(100, Math.round(Number(tharneaDominancePct ?? 50))));
+  if (thPct === 0 && includeTharneaCatalog === false) return '';
+
+  const monsterSample = THARNEA_MONSTERS.slice(0, 32)
+    .map((m) => `${m.n} (NC ${m.nc})`)
+    .join(', ');
+  const artifactSample = THARNEA_ARTIFACTS.slice(0, 24)
+    .map((a) => `${a.n} [${a.cat}]`)
+    .join(', ');
+
+  return `
+=== SUPPLÉMENT THARNÉA DISPONIBLE (SORTS, CATALOGUE & BESTIAIRE) ===
+- Monstres & créatures de Tharnéa utilisables : ${monsterSample}, etc.
+- Catalogue d’artéfacts & objets de Tharnéa utilisables : ${artifactSample}, etc.
+- Sorts, rituels & règles Tharnéa utilisables : magie de l’Obscure, sorts d’ombre/corruption, Sel du Souvenir, Fer Froid, Argent Pur.${
+    thPct === 0
+      ? "\nIMPORTANT (0% Tharnéa narratif) : Ces monstres, sorts et objets du catalogue Tharnéa sont autorisés uniquement comme éléments techniques/rencontres/butins intégrés naturellement dans un RÉCIT 100% FANTASY CLASSIQUE D'OSGILD — ne transforme PAS l'intrigue ni le décor en histoire de Tharnéa."
+      : ''
+  }`;
+}
+
+function describeMode(
+  mode: string,
+  tharneaDominancePct?: number,
+  includeTharneaCatalog = true
+): string {
   switch (mode) {
     case 'cof_tharnea': {
       const thPct = Math.max(0, Math.min(100, Math.round(Number(tharneaDominancePct ?? 50))));
       const fanPct = 100 - thPct;
-      let balanceGuidance =
-        "Équilibre harmonieux (moitié Fantasy d'Osgild, moitié mystères obscurs de Tharnéa).";
       if (thPct === 0) {
-        balanceGuidance =
-          "Ambiance 100% Fantasy classique des Terres d'Osgild (aucun élément horrifique ou arcanique de Tharnéa).";
-      } else if (thPct <= 30) {
-        balanceGuidance =
-          "Dominante Fantasy classique d'Osgild, ponctuée de touches discrètes de Tharnéa (quelques reliques, créatures ou rumeurs de l'Obscure en arrière-plan).";
-      } else if (thPct >= 75) {
-        balanceGuidance =
-          "Forte dominante Tharnéa (Codex de l'Obscure, horreur arcanique, failles, alchimie trouble et créatures ténébreuses au cœur de l'intrigue) sur une base Fantasy.";
+        if (includeTharneaCatalog !== false) {
+          return `Chroniques Oubliées Fantasy (100% récit Fantasy classique des Terres d'Osgild / 0% Tharnéa narratif) + accès technique au supplément Tharnéa. RÈGLE STRICTE : L'histoire, l'ambiance, le décor, les enjeux et l'intrigue doivent être PUREMENT Fantasy médiévale-fantastique d'Osgild (aucun thème de Faille, de confiserie maudite ou d'horreur de Tharnéa au cœur du scénario). En revanche, les sorts, objets du catalogue et monstres de Tharnéa peuvent être librement utilisés dans les rencontres, lanceurs de sorts ou trésors.`;
+        }
+        return `Chroniques Oubliées Fantasy (100% Fantasy classique des Terres d'Osgild, 0% Tharnéa narratif et mécanique) : donjons, royaumes, guildes, peuples et magie héroïque classiques.`;
       }
-      return `Chroniques Oubliées Fantasy + Extension Tharnéa — Équilibre souhaité : ${fanPct}% Fantasy classique (Terres d'Osgild : royaumes, guildes, peuples et magie héroïque) / ${thPct}% Tharnéa (Codex de l'Obscure : horreur arcanique, artéfacts maudits, confiseries alchimiques, failles dimensionnelles et créatures ténébreuses). ${balanceGuidance}`;
+      if (thPct <= 35) {
+        return `Chroniques Oubliées Fantasy avec légère touche Tharnéa — ÉQUILIBRE STRICT : ${fanPct}% Fantasy classique d'Osgild / ${thPct}% Tharnéa. RÈGLE DE DOSAGE : L'intrigue principale, la région, les factions et les héros relèvent très majoritairement de la Fantasy médiévale classique d'Osgild ; n'introduis l'univers de Tharnéa que par touches discrètes et minoritaires (ex. un artéfact isolé, une créature de passage, un sort ou un mystère secondaire). Ne laisse PAS Tharnéa dominer le scénario.`;
+      }
+      if (thPct <= 64) {
+        return `Chroniques Oubliées Fantasy + Extension Tharnéa — Équilibre narratif ${fanPct}% Fantasy classique d'Osgild / ${thPct}% Tharnéa : un socle Fantasy solide (royaumes, guildes, aventuriers d'Osgild) entrelacé à parts proches avec les mystères arcaniques, reliques et créatures de Tharnéa.`;
+      }
+      if (thPct <= 89) {
+        return `Chroniques Oubliées Fantasy + Extension Tharnéa — Dominante Tharnéa (${thPct}% Tharnéa / ${fanPct}% Fantasy) : les mystères du Codex de l'Obscure, la magie trouble, les artéfacts maudits et les créatures de Tharnéa occupent le premier plan sur une base Fantasy.`;
+      }
+      return `Chroniques Oubliées — Quasi-totalité / 100% Tharnéa (${thPct}% Tharnéa / ${fanPct}% Fantasy) : plongée pleine dans le Codex de l'Obscure, l'horreur arcanique, les failles, les alchimies troubles et le bestiaire de Tharnéa.`;
     }
     case 'hp':
       return 'Monde des Sorciers (univers inspiré de Harry Potter & Animaux Fantastiques : Poudlard, Maisons, Ministère de la Magie, Aurors, créatures magiques, sortilèges, potions, Quidditch et secrets anciens).';
@@ -242,6 +277,7 @@ router.post('/generate-hooks', async (req: Request, res: Response) => {
     const {
       mode = 'cof',
       tharneaDominancePct = 50,
+      includeTharneaCatalog = true,
       playerCount = 4,
       startLevel = 1,
       hasLevelUp = false,
@@ -257,8 +293,11 @@ router.post('/generate-hooks', async (req: Request, res: Response) => {
         ? `Passage(s) de niveau prévu(s) : ${levelUps.map((l: any) => `Niv.${l.targetLevel} (${l.timing})`).join(', ')}.`
         : 'Pas de passage de niveau prévu en cours de scénario.';
 
+    const tharneaDigest = buildTharneaCatalogDigest(mode, tharneaDominancePct, includeTharneaCatalog);
+
     const prompt = `
-Univers de jeu : ${describeMode(mode, tharneaDominancePct)}
+Univers de jeu : ${describeMode(mode, tharneaDominancePct, includeTharneaCatalog)}
+${tharneaDigest}
 Paramètres de table :
 - Nombre de PJ : ${playerCount}
 - Niveau de départ : ${startLevel}
@@ -267,7 +306,7 @@ Paramètres de table :
 ${describeGenreMix(genreMix)}
 ${customThemePrompt ? `- Souhaits / Mots-clés du MJ : "${customThemePrompt}"` : ''}
 
-Propose exactement 4 trames de fond originales, distinctes et jouables pour ce format, en t'inspirant de la direction scénaristique souhaitée.
+Propose exactement 4 trames de fond originales, distinctes et jouables pour ce format, en t'inspirant de la direction scénaristique souhaitée et en respectant STRICTEMENT la proportion Fantasy / Tharnéa indiquée.
 Chaque trame doit contenir un enjeu fort (ce qui arrive si les PJ échouent), une intrigue cachée (le secret que le MJ révélera), un lieu central mémorable et une tonalité claire.
 Réponds exclusivement en français.`;
 
@@ -312,6 +351,7 @@ router.post('/generate-antagonists', async (req: Request, res: Response) => {
     const {
       mode = 'cof',
       tharneaDominancePct = 50,
+      includeTharneaCatalog = true,
       startLevel = 1,
       genreMix,
       selectedHook,
@@ -320,8 +360,11 @@ router.post('/generate-antagonists', async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Aucune trame de fond sélectionnée.' });
     }
 
+    const tharneaDigest = buildTharneaCatalogDigest(mode, tharneaDominancePct, includeTharneaCatalog);
+
     const prompt = `
-Univers : ${describeMode(mode, tharneaDominancePct)}
+Univers : ${describeMode(mode, tharneaDominancePct, includeTharneaCatalog)}
+${tharneaDigest}
 Niveau de départ des PJ : ${startLevel}
 ${describeGenreMix(genreMix)}
 Trame sélectionnée : "${selectedHook.title}"
@@ -331,7 +374,7 @@ Secret d'intrigue : ${selectedHook.secretPlot}
 Lieu clé : ${selectedHook.keyLocation}
 
 Propose :
-- 4 archétypes de Super Méchant parfaitement intégrés à cette trame et à son dosage d'ambiance (avec nom évocateur, titre, archétype, motivation profonde, niveau de menace adapté, et méthode signature).
+- 4 archétypes de Super Méchant parfaitement intégrés à cette trame et à la proportion Fantasy / Tharnéa choisie (avec nom évocateur, titre, archétype, motivation profonde, niveau de menace adapté, et méthode signature).
 - 6 types d'Accolytes / Sbires variés pouvant servir ce méchant dans cette intrigue.
 Réponds exclusivement en français.`;
 
@@ -396,6 +439,7 @@ router.post('/generate-group-premises', async (req: Request, res: Response) => {
     const {
       mode = 'cof',
       tharneaDominancePct = 50,
+      includeTharneaCatalog = true,
       playerCount = 4,
       pjSlots = [],
       genreMix,
@@ -414,7 +458,7 @@ router.post('/generate-group-premises', async (req: Request, res: Response) => {
       : `${playerCount} PJ`;
 
     const prompt = `
-Univers : ${describeMode(mode, tharneaDominancePct)}
+Univers : ${describeMode(mode, tharneaDominancePct, includeTharneaCatalog)}
 ${describeGenreMix(genreMix)}
 Trame : ${selectedHook?.title || 'Libre'} — ${selectedHook?.pitch || ''}
 Enjeu : ${selectedHook?.stakes || ''}
@@ -639,12 +683,19 @@ router.post('/generate-scenario', async (req: Request, res: Response) => {
           .join('\n')
       : '';
 
+    const tharneaDigest = buildTharneaCatalogDigest(
+      mode,
+      config.tharneaDominancePct,
+      config.includeTharneaCatalog !== false
+    );
+
     const prompt = `
 Rédige un scénario complet et directement jouable pour le Meneur de Jeu (Chroniques Oubliées).
 ${variationSeed ? `IMPORTANT — Nouveau tirage demandé (variation #${variationSeed}) : propose un titre neuf, des péripéties renouvelées, des scènes et rebondissements différents tout en conservant les choix ci-dessous.` : ''}
 
 === PARAMÈTRES ===
-Univers : ${describeMode(mode, config.tharneaDominancePct)}
+Univers : ${describeMode(mode, config.tharneaDominancePct, config.includeTharneaCatalog !== false)}
+${tharneaDigest}
 Nombre de PJ : ${playerCount} · Niveau de départ : ${startLevel}
 ${levelProgressionPrompt}
 Rythme demandé : EXACTEMENT ${sessionCount} séance(s), d'une durée d'environ ${sessionDurationHours}h chacune (${Math.round(sessionDurationHours * 60)} minutes par séance).
@@ -717,6 +768,7 @@ router.post('/generate-sequel', async (req: Request, res: Response) => {
       sessionDurationHours = 3,
       mode = 'cof',
       tharneaDominancePct = 50,
+      includeTharneaCatalog = true,
       genreMix,
     } = req.body || {};
 
@@ -726,6 +778,7 @@ router.post('/generate-sequel', async (req: Request, res: Response) => {
 
     const safeSessionCount = Math.max(1, Math.min(4, Number(sessionCount) || 1));
     const safeHours = Math.max(1, Math.min(8, Number(sessionDurationHours) || 3));
+    const tharneaDigest = buildTharneaCatalogDigest(mode, tharneaDominancePct, includeTharneaCatalog);
 
     const prevNpcsText = Array.isArray(previousScenario.npcBriefs)
       ? previousScenario.npcBriefs
@@ -746,7 +799,8 @@ router.post('/generate-sequel', async (req: Request, res: Response) => {
 Rédige la SUITE DIRECTE / QUÊTE SECONDAIRE jouable d'un scénario Chroniques Oubliées suite à l'issue obtenue par les joueurs.
 
 === CONTEXTE DU SCÉNARIO PRÉCÉDENT ===
-Univers : ${describeMode(mode, tharneaDominancePct)}
+Univers : ${describeMode(mode, tharneaDominancePct, includeTharneaCatalog)}
+${tharneaDigest}
 ${describeGenreMix(genreMix || previousScenario.genreMix)}
 Titre précédent : "${previousScenario.title}"
 Synopsis précédent : ${previousScenario.synopsis}
@@ -784,12 +838,118 @@ Réponds exclusivement en français.`;
   }
 });
 
+// 4ter. Adapter un scénario pré-fait (texte, Markdown ou JSON) au système et à la table
+router.post('/adapt-scenario', async (req: Request, res: Response) => {
+  try {
+    const {
+      rawScenarioText = '',
+      sourceTitle = '',
+      mode = 'cof',
+      tharneaDominancePct = 50,
+      includeTharneaCatalog = true,
+      playerCount = 4,
+      startLevel = 1,
+      hasLevelUp = false,
+      levelUps = [],
+      sessionCount = 2,
+      sessionDurationHours = 3,
+      pjSlots = [],
+      adaptationNotes = '',
+    } = req.body || {};
+
+    const cleanedText = String(rawScenarioText || '').trim();
+    if (cleanedText.length < 20) {
+      return res.status(400).json({
+        error: 'Déposez ou collez un scénario pré-fait (au moins quelques phrases ou un fichier) avant de lancer l’adaptation.',
+      });
+    }
+
+    const truncatedSource = cleanedText.slice(0, 28000);
+    const safeSessionCount = Math.max(1, Math.min(12, Number(sessionCount) || 2));
+    const safeDuration = Number(sessionDurationHours) || 3;
+    const tharneaDigest = buildTharneaCatalogDigest(mode, tharneaDominancePct, includeTharneaCatalog);
+
+    const levelProgressionPrompt =
+      hasLevelUp && Array.isArray(levelUps) && levelUps.length > 0
+        ? `Passages de niveau demandés :\n${levelUps
+            .map((lu: any) => `- Passage au Niveau ${lu.targetLevel} : ${lu.timing}`)
+            .join('\n')}`
+        : `Niveau cible : Niveau ${startLevel}.`;
+
+    const pjListText =
+      Array.isArray(pjSlots) && pjSlots.length > 0
+        ? pjSlots
+            .map((s: any, idx: number) => {
+              const details = [s.raceLabel, s.profilLabel, s.archetypeHint].filter(Boolean).join(' · ');
+              return `- ${s.name || `Héros ${idx + 1}`} (${details || 'Libre'})`;
+            })
+            .join('\n')
+        : `${playerCount} PJ de niveau ${startLevel}`;
+
+    const prompt = `
+Tu dois ADAPTER ET CONVERTIR un scénario pré-fait fourni par l'utilisateur vers le système et l'univers cibles Chroniques Oubliées.
+
+=== UNIVERS & SYSTÈME CIBLES ===
+Univers cible : ${describeMode(mode, tharneaDominancePct, includeTharneaCatalog)}
+${tharneaDigest}
+Table : ${playerCount} PJ · ${levelProgressionPrompt}
+Rythme cible : EXACTEMENT ${safeSessionCount} séance(s) d'environ ${safeDuration}h chacune (~${Math.round(safeDuration * 60)} min par séance).
+Personnages de la table :
+${pjListText}
+${adaptationNotes ? `Consigne spécifique du MJ : "${adaptationNotes}"` : ''}
+
+=== SCÉNARIO PRÉ-FAIT À ADAPTER ===
+${sourceTitle ? `Titre source : ${sourceTitle}\n` : ''}${truncatedSource}
+
+=== RÈGLES D'ADAPTATION STRICTES ===
+1. Préserve l'intrigue centrale, les rebondissements, l'identité des PNJ clés et les lieux marquants du scénario source (en transposant les noms/éléments uniquement si le changement d'univers l'exige, par exemple vers Sorciers ou Contemporain).
+2. Convertis TOUTES les mécaniques de jeu vers Chroniques Oubliées pour l'univers cible :
+   - Remplace tous les jets, compétences et difficultés d'origine par des tests Chroniques Oubliées précis (FOR/DEX/CON/INT/SAG/CHA + DD adapté au niveau ${startLevel}).
+   - Convertis les monstres, adversaires, sortilèges, objets magiques, équipements et récompenses vers des équivalents exacts du système cible (et du catalogue/bestiaire/sorts Tharnéa si autorisé).
+3. Structure le tout en un Dossier MJ complet :
+   - "openingStaging" (mise en situation à lire + conseils de démarrage MJ),
+   - "keyLocations" détaillés (ambiance, descriptif visuel/sensoriel, éléments tactiques & interactifs, secrets),
+   - "sessions" (${safeSessionCount} séance(s) avec "sessionBriefing", scènes complètes avec "locationName", "settingDescription", "readAloudText", "gmGuidance", "transitionGuide" explicite de A à B + Plan B, tests CO et rencontres converties),
+   - "npcBriefs" (tous les PNJ importants avec niveau suggéré adapté au niveau ${startLevel}),
+   - "endingsAndRewards" (issues et récompenses converties, avec "needsFollowUp" / "followUpHook" pour d'éventuelles suites),
+   - "adaptedPjGoals" : un tableau contenant EXACTEMENT ${playerCount} objectifs individuels courts (1 par PJ dans l'ordre) reliant chaque personnage de la table à ce scénario adapté.
+Réponds exclusivement en français.`;
+
+    const adaptSchema = {
+      ...SCENARIO_RESPONSE_SCHEMA,
+      properties: {
+        ...SCENARIO_RESPONSE_SCHEMA.properties,
+        adaptedPjGoals: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING },
+        },
+      },
+      required: [...SCENARIO_RESPONSE_SCHEMA.required, 'adaptedPjGoals'],
+    };
+
+    const data = await callGeminiJson<any>({
+      systemInstruction:
+        'Tu es un expert en conversion de scénarios de jeu de rôle vers Chroniques Oubliées (Fantasy, Tharnéa, Monde des Sorciers et Contemporain). Tu respectes fidèlement le récit source tout en traduisant intégralement règles, DD, créatures, sorts et objets dans le système cible.',
+      prompt,
+      thinkingLevel: ThinkingLevel.MEDIUM,
+      primaryTimeoutMs: 22000,
+      fallbackTimeoutMs: 45000,
+      responseSchema: adaptSchema,
+    });
+
+    res.json(data);
+  } catch (err) {
+    handleApiError(res, err);
+  }
+});
+
 // 5. Générer le JSON technique des PNJ présents dans le scénario
 router.post('/generate-npcs', async (req: Request, res: Response) => {
   try {
     const {
       mode = 'cof',
       tharneaDominancePct = 50,
+      includeTharneaCatalog = true,
       scenarioTitle = '',
       npcBriefs = [],
       availableRaces = [],
@@ -804,7 +964,7 @@ router.post('/generate-npcs', async (req: Request, res: Response) => {
     const profilsListStr = availableProfils.map((p: any) => `${p.id} (${p.n})`).join(', ');
 
     const prompt = `
-Univers : ${describeMode(mode, tharneaDominancePct)}
+Univers : ${describeMode(mode, tharneaDominancePct, includeTharneaCatalog)}
 Scénario : "${scenarioTitle}"
 
 Tu dois convertir TOUS les PNJ suivants en fiches techniques Chroniques Oubliées prêtes à être exportées en JSON :

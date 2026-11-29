@@ -14,6 +14,8 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: [
           'icon.svg',
+          'logo.png',
+          'favicon-32x32.png',
           'apple-touch-icon.png',
           'pwa-192x192.png',
           'pwa-512x512.png',
@@ -21,10 +23,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/Mon-Compagnon/',
-          name: 'Chroniques Oubliées – Compagnon PJ & Console MJ',
-          short_name: 'CO Compagnon',
+          name: 'Créateur de Scénarios – Chroniques Oubliées',
+          short_name: 'Scénarios CO',
           description:
-            'Compagnon PJ (fiche, voies, grimoire, sac, familier) et Console MJ (combat, bestiaire, catalogues, règles) pour Chroniques Oubliées Fantasy.',
+            'Atelier de création et d’adaptation de scénarios MJ pour Chroniques Oubliées (Fantasy, Tharnéa, Monde des Sorciers et Contemporain) avec export PDF et PNJ JSON.',
           theme_color: '#17110c',
           background_color: '#0f0d0b',
           display: 'standalone',

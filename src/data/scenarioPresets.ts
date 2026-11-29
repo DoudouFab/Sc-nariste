@@ -373,7 +373,11 @@ export function buildScenarioMarkdown(scenario: GeneratedScenario): string {
   lines.push(`- **Univers** : ${SCENARIO_MODES.find((m) => m.id === scenario.mode)?.label || scenario.mode}`);
   if (scenario.mode === 'cof_tharnea') {
     const thPct = Math.max(0, Math.min(100, Math.round(Number(scenario.tharneaDominancePct ?? 50))));
-    lines.push(`- **Dominance Tharnéa / Fantasy** : ${thPct}% Tharnéa · ${100 - thPct}% Fantasy`);
+    const catNote =
+      scenario.includeTharneaCatalog === false
+        ? ' · Catalogue Tharnéa exclu'
+        : ' · Sorts, catalogue & bestiaire Tharnéa autorisés';
+    lines.push(`- **Dominance Tharnéa / Fantasy** : ${thPct}% Tharnéa · ${100 - thPct}% Fantasy${catNote}`);
   }
   lines.push(`- **Groupe** : ${scenario.groupConcept}`);
   lines.push(`- **But commun** : ${scenario.sharedQuestGoal}`);

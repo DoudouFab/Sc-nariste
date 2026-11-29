@@ -1,7 +1,8 @@
 import React from 'react';
-import { FolderOpen, RotateCcw, ScrollText, Undo2 } from 'lucide-react';
+import { FolderOpen, RotateCcw, Undo2 } from 'lucide-react';
 import { ScenarioMode } from '../types/scenario';
 import { SCENARIO_MODES } from '../data/scenarioPresets';
+import { PWAInstallButton } from './common/PWAInstallButton';
 
 interface HeaderProps {
   scenarioMode: ScenarioMode;
@@ -96,30 +97,23 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className={`no-print sticky top-0 z-40 ${headerThemeClass} shadow-lg transition-colors duration-300`}>
       <div className="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-4">
-        {/* Zone 1 : Identité */}
+        {/* Zone 1 : Identité & Logo */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <div className={`w-8 h-8 rounded-lg p-0.5 shadow-sm flex items-center justify-center ${badgeGradient}`}>
-            <div
-              className={`w-full h-full rounded-[6px] flex items-center justify-center ${
-                isHp ? 'bg-[#140d24]' : isCoc ? 'bg-[#09131f]' : 'bg-[#1b140e]'
-              }`}
-            >
-              <ScrollText
-                className={`w-4 h-4 ${
-                  isHp
-                    ? 'text-[#e9d5ff]'
-                    : isCoc
-                    ? 'text-[#7dd3fc]'
-                    : isTharnea
-                    ? 'text-[#f08be0]'
-                    : 'text-[#f3d48d]'
-                }`}
-              />
-            </div>
+          <div className={`w-10 h-10 rounded-xl p-[2px] shadow-md flex items-center justify-center shrink-0 ${badgeGradient}`}>
+            <img
+              src="/Mon-Compagnon/pwa-192x192.png"
+              alt="Logo Créateur de Scénarios Chroniques Oubliées"
+              className="w-full h-full rounded-[10px] object-cover bg-[#100903]"
+            />
           </div>
-          <h1 className={`font-serif-co text-sm sm:text-base font-bold tracking-wide whitespace-nowrap ${titleColorClass}`}>
-            Créateur de Scénarios
-          </h1>
+          <div className="flex flex-col leading-tight">
+            <h1 className={`font-serif-co text-sm sm:text-base font-bold tracking-wide whitespace-nowrap ${titleColorClass}`}>
+              Créateur de Scénarios
+            </h1>
+            <span className="hidden sm:block text-[10px] font-medium tracking-wider uppercase opacity-75 text-[var(--co-muted)]">
+              Chroniques Oubliées · Atelier MJ
+            </span>
+          </div>
         </div>
 
         {/* Zone 2 : Sélecteur des 4 modes (reprend exactement les thèmes et couleurs de l'app principale) */}
@@ -191,6 +185,7 @@ export const Header: React.FC<HeaderProps> = ({
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Nouveau</span>
           </button>
+          <PWAInstallButton />
         </div>
       </div>
     </header>

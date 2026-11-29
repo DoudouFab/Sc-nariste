@@ -129,6 +129,7 @@ export interface GeneratedScenario {
   createdAt: number;
   mode: ScenarioMode;
   tharneaDominancePct?: number;
+  includeTharneaCatalog?: boolean;
   genreMix?: GenreMixMap;
   title: string;
   subtitle: string;
@@ -172,6 +173,7 @@ export interface RawGeneratedNpcPayload {
 export interface ScenarioWizardConfig {
   mode: ScenarioMode;
   tharneaDominancePct?: number;
+  includeTharneaCatalog?: boolean;
   playerCount: number;
   pjSlots: PjSlotConfig[];
   startLevel: number;

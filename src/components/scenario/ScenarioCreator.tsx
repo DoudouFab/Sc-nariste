@@ -42,6 +42,7 @@ import {
   LEVEL_UP_TIMING_SUGGESTIONS,
   SCENARIO_GENRE_DIMENSIONS,
   SCENARIO_MODES,
+  buildScenarioMarkdown,
   materializeGeneratedNpcs,
 } from '../../data/scenarioPresets';
 import { useGameSystem } from '../../context/GameSystemContext';
@@ -67,6 +68,7 @@ interface WorkspaceSnapshot {
   showLibrary: boolean;
   step: number;
   tharneaDominancePct: number;
+  includeTharneaCatalog: boolean;
   playerCount: number;
   pjSlots: PjSlotConfig[];
   startLevel: number;
@@ -184,6 +186,14 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
   const [step, setStep] = useState<number>(1);
   const mode = scenarioMode;
   const [tharneaDominancePct, setTharneaDominancePct] = useState<number>(50);
+  const [includeTharneaCatalog, setIncludeTharneaCatalog] = useState<boolean>(true);
+
+  // Adaptation d'un scénario pré-fait
+  const [showAdaptPanel, setShowAdaptPanel] = useState<boolean>(false);
+  const [adaptTitle, setAdaptTitle] = useState<string>('');
+  const [adaptRawText, setAdaptRawText] = useState<string>('');
+  const [adaptNotes, setAdaptNotes] = useState<string>('');
+  const [isAdaptingScenario, setIsAdaptingScenario] = useState<boolean>(false);
 
   // Étape 2 : PJ & Rythme
   const [playerCount, setPlayerCount] = useState<number>(4);
@@ -268,6 +278,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
     showLibrary: overrideAppState?.showLibrary ?? showLibrary,
     step,
     tharneaDominancePct,
+    includeTharneaCatalog,
     playerCount,
     pjSlots: cloneData(pjSlots),
     startLevel,
@@ -347,6 +358,9 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
     });
     setStep(snap.step);
     setTharneaDominancePct(snap.tharneaDominancePct);
+    setIncludeTharneaCatalog(
+      typeof snap.includeTharneaCatalog === 'boolean' ? snap.includeTharneaCatalog : true
+    );
     setPlayerCount(snap.playerCount);
     setPjSlots(snap.pjSlots);
     setStartLevel(snap.startLevel);
@@ -403,6 +417,11 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
     if (resetSignal === 0) return;
     setStep(1);
     setTharneaDominancePct(50);
+    setIncludeTharneaCatalog(true);
+    setShowAdaptPanel(false);
+    setAdaptTitle('');
+    setAdaptRawText('');
+    setAdaptNotes('');
     setGenreMix({ ...DEFAULT_GENRE_MIX });
     setCustomThemePrompt('');
     setHookOptions([]);
@@ -587,6 +606,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
       JSON.stringify({
         mode,
         tharneaDominancePct,
+        includeTharneaCatalog,
         playerCount,
         startLevel,
         hasLevelUp,
@@ -599,6 +619,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
     [
       mode,
       tharneaDominancePct,
+      includeTharneaCatalog,
       playerCount,
       startLevel,
       hasLevelUp,
@@ -609,6 +630,36 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
       customThemePrompt,
     ]
   );
+
+  const updateTharneaDominance = (rawPct: number, withDebounce = false) => {
+    pushSnapshot('Dominance Tharnéa', withDebounce ? { debounceKey: 'tharnea' } : undefined);
+    const nextPct = Math.max(0, Math.min(100, Math.round(Number.isFinite(rawPct) ? rawPct : 0)));
+    setTharneaDominancePct(nextPct);
+    if (mode === 'cof_tharnea') {
+      const thDefaultV = DEFAULT_VILLAINS_BY_MODE.cof_tharnea[0];
+      const cofDefaultV = DEFAULT_VILLAINS_BY_MODE.cof[0];
+      if (nextPct <= 35 && selectedVillain?.id === thDefaultV.id) {
+        setSelectedVillain(cofDefaultV);
+      } else if (nextPct > 35 && selectedVillain?.id === cofDefaultV.id) {
+        setSelectedVillain(thDefaultV);
+      }
+      const thDefaultM = DEFAULT_MINIONS_BY_MODE.cof_tharnea[0];
+      const cofDefaultM = DEFAULT_MINIONS_BY_MODE.cof[0];
+      if (
+        nextPct <= 35 &&
+        selectedMinions.length === 1 &&
+        selectedMinions[0].id === thDefaultM.id
+      ) {
+        setSelectedMinions([cofDefaultM]);
+      } else if (
+        nextPct > 35 &&
+        selectedMinions.length === 1 &&
+        selectedMinions[0].id === cofDefaultM.id
+      ) {
+        setSelectedMinions([thDefaultM]);
+      }
+    }
+  };
 
   const goToStep = (nextStep: number, reason?: string) => {
     if (nextStep !== step) {
@@ -694,6 +745,112 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
     e.target.value = '';
   };
 
+  const handleAdaptFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const content = String(ev.target?.result || '').trim();
+      if (!content) {
+        onShowToast('Le fichier déposé est vide.');
+        return;
+      }
+      if (file.name.toLowerCase().endsWith('.json')) {
+        try {
+          const parsed = JSON.parse(content);
+          if (parsed && typeof parsed === 'object' && parsed.title && Array.isArray(parsed.sessions)) {
+            setAdaptTitle(parsed.title);
+            setAdaptRawText(buildScenarioMarkdown(parsed as GeneratedScenario));
+            onShowToast(`Scénario « ${parsed.title} » chargé pour adaptation.`);
+            return;
+          }
+        } catch {
+          // Si ce n'est pas un JSON structuré de scénario, utiliser le texte brut
+        }
+      }
+      if (!adaptTitle.trim()) {
+        setAdaptTitle(file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '));
+      }
+      setAdaptRawText(content);
+      onShowToast(`Fichier « ${file.name} » chargé pour adaptation.`);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleAdaptScenario = async () => {
+    if (adaptRawText.trim().length < 20) {
+      setApiError(
+        'Déposez un fichier (.txt, .md, .json) ou collez le texte de votre scénario pré-fait avant de lancer l’adaptation.'
+      );
+      return;
+    }
+    pushSnapshot('Adaptation d’un scénario pré-fait');
+    setIsAdaptingScenario(true);
+    setStep(7);
+    window.scrollTo(0, 0);
+    try {
+      const payload = await postJson<
+        Omit<GeneratedScenario, 'id' | 'createdAt' | 'mode' | 'pjGoals'> & {
+          adaptedPjGoals?: string[];
+        }
+      >(
+        '/api/scenario/adapt-scenario',
+        {
+          rawScenarioText: adaptRawText.trim(),
+          sourceTitle: adaptTitle.trim(),
+          mode,
+          tharneaDominancePct,
+          includeTharneaCatalog,
+          playerCount,
+          startLevel,
+          hasLevelUp,
+          levelUps: hasLevelUp ? levelUps : [],
+          sessionCount,
+          sessionDurationHours,
+          pjSlots,
+          adaptationNotes: adaptNotes.trim(),
+        },
+        75000
+      );
+
+      const { adaptedPjGoals, ...restPayload } = payload;
+      const computedPjGoals: PjGoalEntry[] = pjSlots.map((slot, idx) => ({
+        id: slot.id,
+        pjName: slot.name || `Héros ${idx + 1}`,
+        raceLabel: slot.raceLabel || '',
+        profilLabel: slot.profilLabel || '',
+        archetypeHint: slot.archetypeHint || '',
+        personalGoal:
+          adaptedPjGoals?.[idx] ||
+          `S’impliquer personnellement dans ${restPayload.title || 'cette aventure'}.`,
+      }));
+
+      const adaptedScenario: GeneratedScenario = {
+        ...restPayload,
+        id: `scen_${Date.now()}`,
+        createdAt: Date.now(),
+        mode,
+        ...(mode === 'cof_tharnea' ? { tharneaDominancePct, includeTharneaCatalog } : {}),
+        genreMix: { ...genreMix },
+        pjGoals: computedPjGoals,
+      };
+
+      setPjGoals(computedPjGoals);
+      setGeneratedScenario(adaptedScenario);
+      setGeneratedNpcs([]);
+      setGeneratedCombatants([]);
+      onUpdateSavedScenarios([adaptedScenario, ...savedScenarios]);
+      setShowAdaptPanel(false);
+      onShowToast(`Scénario « ${adaptedScenario.title} » adapté vers ${activeModeMeta.shortLabel}.`);
+    } catch (err: any) {
+      setApiError(err.message || 'Impossible d’adapter le scénario pré-fait.');
+      setStep(1);
+    } finally {
+      setIsAdaptingScenario(false);
+    }
+  };
+
   // Étape 4 : Générer les trames de fond
   const handleGenerateHooks = async (skipSnapshot = false) => {
     if (!skipSnapshot && hookOptions.length > 0) {
@@ -705,6 +862,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
       const data = await postJson<{ hooks: StoryHookOption[] }>('/api/scenario/generate-hooks', {
         mode,
         tharneaDominancePct,
+        includeTharneaCatalog,
         playerCount,
         startLevel,
         hasLevelUp,
@@ -749,6 +907,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
       }>('/api/scenario/generate-antagonists', {
         mode,
         tharneaDominancePct,
+        includeTharneaCatalog,
         startLevel,
         genreMix,
         selectedHook,
@@ -786,6 +945,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
         {
           mode,
           tharneaDominancePct,
+          includeTharneaCatalog,
           playerCount,
           pjSlots,
           genreMix,
@@ -840,6 +1000,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
         {
           mode,
           tharneaDominancePct,
+          includeTharneaCatalog,
           playerCount,
           startLevel,
           hasLevelUp,
@@ -865,7 +1026,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
         id: `scen_${Date.now()}`,
         createdAt: Date.now(),
         mode,
-        ...(mode === 'cof_tharnea' ? { tharneaDominancePct } : {}),
+        ...(mode === 'cof_tharnea' ? { tharneaDominancePct, includeTharneaCatalog } : {}),
         genreMix: { ...genreMix },
         pjGoals: [...pjGoals],
       };
@@ -917,6 +1078,8 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
           sessionDurationHours: params.sessionDurationHours,
           mode: generatedScenario.mode,
           tharneaDominancePct: generatedScenario.tharneaDominancePct ?? tharneaDominancePct,
+          includeTharneaCatalog:
+            generatedScenario.includeTharneaCatalog ?? includeTharneaCatalog,
           genreMix: generatedScenario.genreMix || genreMix,
         },
         75000
@@ -928,7 +1091,11 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
         createdAt: Date.now(),
         mode: generatedScenario.mode,
         ...(generatedScenario.mode === 'cof_tharnea'
-          ? { tharneaDominancePct: generatedScenario.tharneaDominancePct ?? tharneaDominancePct }
+          ? {
+              tharneaDominancePct: generatedScenario.tharneaDominancePct ?? tharneaDominancePct,
+              includeTharneaCatalog:
+                generatedScenario.includeTharneaCatalog ?? includeTharneaCatalog,
+            }
           : {}),
         genreMix: generatedScenario.genreMix
           ? { ...generatedScenario.genreMix }
@@ -968,6 +1135,8 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
         {
           mode: generatedScenario.mode,
           tharneaDominancePct: generatedScenario.tharneaDominancePct ?? tharneaDominancePct,
+          includeTharneaCatalog:
+            generatedScenario.includeTharneaCatalog ?? includeTharneaCatalog,
           scenarioTitle: generatedScenario.title,
           npcBriefs: generatedScenario.npcBriefs,
           availableRaces: db.races.map((r) => ({ id: r.id, n: r.n })),
@@ -1011,6 +1180,9 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
     if (typeof scen.tharneaDominancePct === 'number') {
       setTharneaDominancePct(scen.tharneaDominancePct);
     }
+    if (typeof scen.includeTharneaCatalog === 'boolean') {
+      setIncludeTharneaCatalog(scen.includeTharneaCatalog);
+    }
     if (scen.genreMix) {
       setGenreMix({ ...DEFAULT_GENRE_MIX, ...scen.genreMix });
     }
@@ -1052,7 +1224,14 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
   };
 
   const availableVillainsList = useMemo(() => {
-    const defaults = DEFAULT_VILLAINS_BY_MODE[mode] || [];
+    const modeDefaults = DEFAULT_VILLAINS_BY_MODE[mode] || [];
+    const cofDefaults = DEFAULT_VILLAINS_BY_MODE.cof || [];
+    const defaults =
+      mode === 'cof_tharnea'
+        ? tharneaDominancePct <= 35
+          ? [...cofDefaults, ...(tharneaDominancePct > 0 || includeTharneaCatalog ? modeDefaults : [])]
+          : [...modeDefaults, ...cofDefaults]
+        : modeDefaults;
     const merged = [...aiVillains, ...defaults];
     const seen = new Set<string>();
     return merged.filter((v) => {
@@ -1061,10 +1240,17 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
       seen.add(key);
       return true;
     });
-  }, [aiVillains, mode]);
+  }, [aiVillains, mode, tharneaDominancePct, includeTharneaCatalog]);
 
   const availableMinionsList = useMemo(() => {
-    const defaults = DEFAULT_MINIONS_BY_MODE[mode] || [];
+    const modeDefaults = DEFAULT_MINIONS_BY_MODE[mode] || [];
+    const cofDefaults = DEFAULT_MINIONS_BY_MODE.cof || [];
+    const defaults =
+      mode === 'cof_tharnea'
+        ? tharneaDominancePct <= 35
+          ? [...cofDefaults, ...(tharneaDominancePct > 0 || includeTharneaCatalog ? modeDefaults : [])]
+          : [...modeDefaults, ...cofDefaults]
+        : modeDefaults;
     const merged = [...customMinions, ...aiMinions, ...defaults];
     const seenIds = new Set<string>();
     const seenLabels = new Set<string>();
@@ -1362,18 +1548,25 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
           </div>
 
           {mode === 'cof_tharnea' && (
-            <div className="rounded-xl border border-[#b8389e] bg-[#261123]/70 p-4 sm:p-5 space-y-3">
+            <div className="rounded-xl border border-[#b8389e] bg-[#261123]/70 p-4 sm:p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-serif-co text-sm sm:text-base font-bold text-[#f5c2ef]">
-                    Dominance entre Fantasy et Tharnéa
+                    Dominance narrative : Fantasy vs Tharnéa
                   </h3>
                   <p className="text-xs text-[#c9b99b]">
-                    Réglez la part d’ambiance classique des Terres d’Osgild par rapport à l’horreur arcanique et aux mystères de Tharnéa.
+                    {tharneaDominancePct === 0
+                      ? 'À 0% Tharnéa : le récit et l’intrigue sont 100% Fantasy classique des Terres d’Osgild.'
+                      : tharneaDominancePct <= 35
+                      ? `Récit très majoritairement Fantasy (${100 - tharneaDominancePct}%), avec de discrètes touches Tharnéa (${tharneaDominancePct}%).`
+                      : tharneaDominancePct <= 64
+                      ? `Équilibre narratif entre Fantasy d’Osgild (${100 - tharneaDominancePct}%) et mystères de Tharnéa (${tharneaDominancePct}%).`
+                      : `Dominante Tharnéa (${tharneaDominancePct}%) : horreur arcanique et Codex de l’Obscure au premier plan.`}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {[
+                    { label: '0% (100% Fantasy)', val: 0 },
                     { label: '20% Tharnéa', val: 20 },
                     { label: '50% / 50%', val: 50 },
                     { label: '75% Tharnéa', val: 75 },
@@ -1382,10 +1575,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
                     <button
                       key={preset.val}
                       type="button"
-                      onClick={() => {
-                        pushSnapshot('Dominance Tharnéa');
-                        setTharneaDominancePct(preset.val);
-                      }}
+                      onClick={() => updateTharneaDominance(preset.val)}
                       className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer border transition-colors ${
                         tharneaDominancePct === preset.val
                           ? 'bg-[#b8389e] border-[#f5c2ef] text-white'
@@ -1408,9 +1598,8 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
                       max={100}
                       value={100 - tharneaDominancePct}
                       onChange={(e) => {
-                        pushSnapshot('Dominance Tharnéa', { debounceKey: 'tharnea' });
                         const fanVal = Math.max(0, Math.min(100, parseInt(e.target.value, 10) || 0));
-                        setTharneaDominancePct(100 - fanVal);
+                        updateTharneaDominance(100 - fanVal, true);
                       }}
                       aria-label="Pourcentage de dominance Fantasy"
                       className="w-14 px-2 py-1 rounded bg-[#181410] border border-[#782966] text-right text-xs font-mono tabular-nums font-bold text-[#f3d48d] outline-none"
@@ -1435,10 +1624,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
                     min={0}
                     max={100}
                     value={tharneaDominancePct}
-                    onChange={(e) => {
-                      pushSnapshot('Dominance Tharnéa', { debounceKey: 'tharnea' });
-                      setTharneaDominancePct(Math.max(0, Math.min(100, parseInt(e.target.value, 10) || 0)));
-                    }}
+                    onChange={(e) => updateTharneaDominance(parseInt(e.target.value, 10) || 0, true)}
                     aria-label="Curseur d'équilibre entre Fantasy et Tharnéa"
                     className="slider-ctrl"
                   />
@@ -1452,11 +1638,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
                       min={0}
                       max={100}
                       value={tharneaDominancePct}
-                      onChange={(e) => {
-                        pushSnapshot('Dominance Tharnéa', { debounceKey: 'tharnea' });
-                        const thVal = Math.max(0, Math.min(100, parseInt(e.target.value, 10) || 0));
-                        setTharneaDominancePct(thVal);
-                      }}
+                      onChange={(e) => updateTharneaDominance(parseInt(e.target.value, 10) || 0, true)}
                       aria-label="Pourcentage de dominance Tharnéa"
                       className="w-14 px-2 py-1 rounded bg-[#181410] border border-[#782966] text-right text-xs font-mono tabular-nums font-bold text-[#f5c2ef] outline-none"
                     />
@@ -1464,8 +1646,196 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
                   </div>
                 </div>
               </div>
+
+              <label className="flex items-start gap-2.5 pt-2 border-t border-[#782966]/60 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={includeTharneaCatalog}
+                  onChange={(e) => {
+                    pushSnapshot('Accès catalogue & bestiaire Tharnéa');
+                    setIncludeTharneaCatalog(e.target.checked);
+                  }}
+                  className="mt-0.5 accent-[#e879f9] cursor-pointer"
+                />
+                <span className="text-xs text-[#ede3d1] leading-snug">
+                  <strong className="text-[#f5c2ef]">
+                    Prendre en compte les sorts, le catalogue d’artéfacts/objets et les monstres de Tharnéa
+                  </strong>{' '}
+                  <span className="text-[#c9b99b]">
+                    (même si l’intrigue est à 0% Tharnéa : le récit reste 100% Fantasy d’Osgild tout en autorisant sorts, trésors et créatures du supplément).
+                  </span>
+                </span>
+              </label>
             </div>
           )}
+
+          {/* Déposer & Adapter un scénario pré-fait */}
+          <div className="rounded-xl border border-[var(--co-border)] bg-[var(--co-inset)] p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <h3 className="font-serif-co text-sm sm:text-base font-bold text-[var(--co-accent-bright)]">
+                  Vous avez déjà un scénario pré-fait ?
+                </h3>
+                <p className="text-xs text-[var(--co-text-soft)]">
+                  Déposez un fichier ou collez votre scénario : l’outil le convertit directement vers l’univers « {activeModeMeta.shortLabel} » (tests, monstres, sorts, transitions MJ et fiches PNJ).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAdaptPanel((v) => !v)}
+                className="px-3.5 py-2 rounded-lg border border-[var(--co-border-strong)] bg-[var(--co-sub)] hover:bg-[var(--co-elev)] text-xs font-bold text-[var(--co-accent-bright)] flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <FileUp className="w-3.5 h-3.5" />
+                <span>{showAdaptPanel ? 'Masquer l’adaptateur' : 'Déposer & adapter un scénario'}</span>
+              </button>
+            </div>
+
+            {showAdaptPanel && (
+              <div className="pt-3 border-t border-[var(--co-border-subtle)] space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold text-[var(--co-text)] block mb-1">
+                      Titre du scénario source (optionnel)
+                    </label>
+                    <input
+                      type="text"
+                      value={adaptTitle}
+                      onChange={(e) => setAdaptTitle(e.target.value)}
+                      placeholder="Ex : La Crypte des Murmures (D&D / PDF / Notes persos)"
+                      className="w-full px-3 py-2 rounded-lg bg-[var(--co-sub)] border border-[var(--co-border)] text-xs text-[var(--co-text)] outline-none focus:border-[var(--co-accent)]"
+                    />
+                  </div>
+                  <div className="flex items-end">
+                    <label className="w-full px-3.5 py-2 rounded-lg border border-dashed border-[var(--co-border-strong)] bg-[var(--co-sub)] hover:bg-[var(--co-elev)] text-xs font-semibold text-[var(--co-accent-bright)] flex items-center justify-center gap-2 cursor-pointer">
+                      <FileUp className="w-4 h-4 shrink-0" />
+                      <span>Importer un fichier (.txt, .md, .json)</span>
+                      <input
+                        type="file"
+                        accept=".txt,.md,.markdown,.json"
+                        className="hidden"
+                        onChange={handleAdaptFileUpload}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-[var(--co-text)] block mb-1">
+                    Contenu ou trame du scénario pré-fait à adapter vers {activeModeMeta.shortLabel}
+                  </label>
+                  <textarea
+                    rows={6}
+                    value={adaptRawText}
+                    onChange={(e) => setAdaptRawText(e.target.value)}
+                    placeholder="Collez ici votre scénario complet, vos notes de module ou votre synopsis (lieux, PNJ, scènes, monstres, objets)..."
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-[var(--co-sub)] border border-[var(--co-border)] text-xs text-[var(--co-text)] outline-none focus:border-[var(--co-accent)] leading-relaxed"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className="text-[11px] font-semibold text-[var(--co-muted)] block mb-1">
+                      Nombre de PJ
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={8}
+                      value={playerCount}
+                      onChange={(e) =>
+                        setPlayerCount(Math.max(1, Math.min(8, parseInt(e.target.value, 10) || 4)))
+                      }
+                      className="w-full px-3 py-1.5 rounded-lg bg-[var(--co-sub)] border border-[var(--co-border)] text-xs font-mono tabular-nums text-[var(--co-text)] outline-none focus:border-[var(--co-accent)]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-[var(--co-muted)] block mb-1">
+                      Niveau cible
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={20}
+                      value={startLevel}
+                      onChange={(e) =>
+                        setStartLevel(Math.max(1, Math.min(20, parseInt(e.target.value, 10) || 1)))
+                      }
+                      className="w-full px-3 py-1.5 rounded-lg bg-[var(--co-sub)] border border-[var(--co-border)] text-xs font-mono tabular-nums text-[var(--co-text)] outline-none focus:border-[var(--co-accent)]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-[var(--co-muted)] block mb-1">
+                      Séances prévues
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={8}
+                      value={sessionCount}
+                      onChange={(e) =>
+                        setSessionCount(Math.max(1, Math.min(8, parseInt(e.target.value, 10) || 2)))
+                      }
+                      className="w-full px-3 py-1.5 rounded-lg bg-[var(--co-sub)] border border-[var(--co-border)] text-xs font-mono tabular-nums text-[var(--co-text)] outline-none focus:border-[var(--co-accent)]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-[var(--co-muted)] block mb-1">
+                      Durée / séance (h)
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={8}
+                      value={sessionDurationHours}
+                      onChange={(e) =>
+                        setSessionDurationHours(
+                          Math.max(1, Math.min(8, parseInt(e.target.value, 10) || 3))
+                        )
+                      }
+                      className="w-full px-3 py-1.5 rounded-lg bg-[var(--co-sub)] border border-[var(--co-border)] text-xs font-mono tabular-nums text-[var(--co-text)] outline-none focus:border-[var(--co-accent)]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-[var(--co-text)] block mb-1">
+                    Consigne d’adaptation (optionnel)
+                  </label>
+                  <input
+                    type="text"
+                    value={adaptNotes}
+                    onChange={(e) => setAdaptNotes(e.target.value)}
+                    placeholder="Ex : Conserver exactement la même histoire, convertir uniquement les monstres, sorts et DD ; ou transposer dans un manoir..."
+                    className="w-full px-3.5 py-2 rounded-lg bg-[var(--co-sub)] border border-[var(--co-border)] text-xs text-[var(--co-text)] outline-none focus:border-[var(--co-accent)]"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <span className="text-[11px] text-[var(--co-muted)]">
+                    Génère directement le dossier MJ complet adapté à « {activeModeMeta.label} »
+                    {mode === 'cof_tharnea' ? ` (${100 - tharneaDominancePct}% Fantasy / ${tharneaDominancePct}% Tharnéa)` : ''}.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleAdaptScenario}
+                    disabled={isAdaptingScenario || adaptRawText.trim().length < 20}
+                    className="px-4 py-2.5 rounded-lg bg-[var(--co-accent)] hover:brightness-110 text-[var(--co-accent-fg)] text-xs font-bold flex items-center gap-2 cursor-pointer whitespace-nowrap disabled:opacity-50"
+                  >
+                    {isAdaptingScenario ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Wand2 className="w-4 h-4" />
+                    )}
+                    <span>
+                      {isAdaptingScenario
+                        ? 'Adaptation en cours...'
+                        : `Adapter vers ${activeModeMeta.shortLabel}`}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <label className="px-3.5 py-2 rounded-lg border border-[var(--co-border)] bg-[var(--co-sub)] hover:bg-[var(--co-elev)] text-xs font-semibold text-[var(--co-text-soft)] hover:text-[var(--co-text)] flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
@@ -2008,38 +2378,53 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
           </div>
 
           {mode === 'cof_tharnea' && (
-            <div className="rounded-xl border border-[#b8389e] bg-[#261123]/60 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="space-y-0.5">
-                <div className="text-xs font-bold text-[#f5c2ef]">
-                  Dominance Fantasy / Tharnéa :{' '}
-                  <span className="font-mono tabular-nums text-[#f3d48d]">
-                    {100 - tharneaDominancePct}% Fantasy
-                  </span>{' '}
-                  /{' '}
-                  <span className="font-mono tabular-nums text-[#f5c2ef]">
-                    {tharneaDominancePct}% Tharnéa
-                  </span>
+            <div className="rounded-xl border border-[#b8389e] bg-[#261123]/60 p-4 space-y-3">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-bold text-[#f5c2ef]">
+                    Dominance narrative Fantasy / Tharnéa :{' '}
+                    <span className="font-mono tabular-nums text-[#f3d48d]">
+                      {100 - tharneaDominancePct}% Fantasy
+                    </span>{' '}
+                    /{' '}
+                    <span className="font-mono tabular-nums text-[#f5c2ef]">
+                      {tharneaDominancePct}% Tharnéa
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#c9b99b]">
+                    {tharneaDominancePct === 0
+                      ? 'Récit 100% Fantasy d’Osgild (sans thème Tharnéa dans l’histoire).'
+                      : 'Ajustez la part de Fantasy classique par rapport aux mystères de Tharnéa.'}
+                  </p>
                 </div>
-                <p className="text-[11px] text-[#c9b99b]">
-                  Ajustez la proportion d’éléments sombres de Tharnéa avant la génération des trames.
-                </p>
+                <div className="flex items-center gap-3 w-full md:w-80 shrink-0">
+                  <span className="text-[11px] font-bold text-[#f3d48d] shrink-0">Fantasy</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={tharneaDominancePct}
+                    onChange={(e) => updateTharneaDominance(parseInt(e.target.value, 10) || 0, true)}
+                    aria-label="Équilibre Fantasy Tharnéa"
+                    className="slider-ctrl"
+                  />
+                  <span className="text-[11px] font-bold text-[#f5c2ef] shrink-0">Tharnéa</span>
+                </div>
               </div>
-              <div className="flex items-center gap-3 w-full md:w-80 shrink-0">
-                <span className="text-[11px] font-bold text-[#f3d48d] shrink-0">Fantasy</span>
+              <label className="flex items-center gap-2 text-[11px] text-[#ede3d1] cursor-pointer">
                 <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={tharneaDominancePct}
+                  type="checkbox"
+                  checked={includeTharneaCatalog}
                   onChange={(e) => {
-                    pushSnapshot('Dominance Tharnéa', { debounceKey: 'tharnea' });
-                    setTharneaDominancePct(Math.max(0, Math.min(100, parseInt(e.target.value, 10) || 0)));
+                    pushSnapshot('Accès catalogue & bestiaire Tharnéa');
+                    setIncludeTharneaCatalog(e.target.checked);
                   }}
-                  aria-label="Équilibre Fantasy Tharnéa"
-                  className="slider-ctrl"
+                  className="accent-[#e879f9] cursor-pointer"
                 />
-                <span className="text-[11px] font-bold text-[#f5c2ef] shrink-0">Tharnéa</span>
-              </div>
+                <span>
+                  Inclure sorts, catalogue d’objets/artéfacts et monstres de Tharnéa dans les possibilités mécaniques
+                </span>
+              </label>
             </div>
           )}
 
@@ -2785,16 +3170,20 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
       {/* ÉTAPE 7 : SCÉNARIO COMPLET POUR MJ */}
       {step === 7 && (
         <section className="space-y-5">
-          {isGeneratingScenario || isGeneratingSequel ? (
+          {isGeneratingScenario || isGeneratingSequel || isAdaptingScenario ? (
             <div className="rounded-xl border border-[var(--co-border)] bg-[var(--co-panel)] p-10 text-center space-y-3">
               <Loader2 className="w-8 h-8 animate-spin text-[var(--co-accent)] mx-auto" />
               <h2 className="font-serif-co text-lg font-bold text-[var(--co-accent-bright)]">
-                {isGeneratingSequel
+                {isAdaptingScenario
+                  ? `Adaptation de votre scénario vers ${activeModeMeta.shortLabel} en cours…`
+                  : isGeneratingSequel
                   ? 'Rédaction de la suite / quête secondaire en cours…'
                   : 'Rédaction du dossier MJ en cours…'}
               </h2>
               <p className="text-xs sm:text-sm text-[var(--co-text-soft)] max-w-md mx-auto">
-                {isGeneratingSequel
+                {isAdaptingScenario
+                  ? 'Conversion des tests, créatures, sorts, objets et découpage en scènes Chroniques Oubliées avec transitions MJ.'
+                  : isGeneratingSequel
                   ? 'Reprise des conséquences, des PNJ survivants, des transitions MJ et des nouveaux lieux.'
                   : `Structuration des ${sessionCount} séance(s) de ${sessionDurationHours}h, mise en situation, transitions MJ et secrets des PNJ.`}
               </p>
