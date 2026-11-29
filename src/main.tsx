@@ -9,7 +9,7 @@ if (import.meta.env.PROD) {
   registerSW({ immediate: true });
 } else if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
   navigator.serviceWorker
-    .register('/Mon-Compagnon/sw.js', { scope: '/Mon-Compagnon/' })
+    .register('./sw.js')
     .catch(() => {});
 }
 

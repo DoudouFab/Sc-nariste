@@ -234,42 +234,45 @@ async function setupServer() {
   const isProduction = process.env.NODE_ENV === 'production';
 
   if (!isProduction) {
-    app.get(['/Mon-Compagnon/manifest.webmanifest', '/manifest.webmanifest'], (_req, res) => {
-      res.type('application/manifest+json').json({
-        id: '/Mon-Compagnon/',
-        name: 'Créateur de Scénarios – Chroniques Oubliées',
-        short_name: 'Scénarios CO',
-        description:
-          'Atelier de création et d’adaptation de scénarios MJ pour Chroniques Oubliées (Fantasy, Tharnéa, Monde des Sorciers et Contemporain).',
-        theme_color: '#17110c',
-        background_color: '#0f0d0b',
-        display: 'standalone',
-        start_url: '/Mon-Compagnon/',
-        scope: '/Mon-Compagnon/',
-        icons: [
-          {
-            src: '/Mon-Compagnon/pwa-192x192.png',
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'any',
-          },
-          {
-            src: '/Mon-Compagnon/pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any',
-          },
-          {
-            src: '/Mon-Compagnon/pwa-maskable-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable',
-          },
-        ],
-      });
-    });
+    app.get(
+      ['/manifest.webmanifest', '/Sc-nariste/manifest.webmanifest', '/Mon-Compagnon/manifest.webmanifest'],
+      (_req, res) => {
+        res.type('application/manifest+json').json({
+          id: './',
+          name: 'Créateur de Scénarios – Chroniques Oubliées',
+          short_name: 'Scénarios CO',
+          description:
+            'Atelier de création et d’adaptation de scénarios MJ pour Chroniques Oubliées (Fantasy, Tharnéa, Monde des Sorciers et Contemporain).',
+          theme_color: '#17110c',
+          background_color: '#0f0d0b',
+          display: 'standalone',
+          start_url: './',
+          scope: './',
+          icons: [
+            {
+              src: 'pwa-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: 'pwa-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: 'pwa-maskable-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+          ],
+        });
+      }
+    );
 
-    app.get('/Mon-Compagnon/sw.js', (_req, res) => {
+    app.get(['/sw.js', '/Sc-nariste/sw.js', '/Mon-Compagnon/sw.js'], (_req, res) => {
       res.type('application/javascript').send(`
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -288,10 +291,12 @@ self.addEventListener('fetch', () => {});
     });
     app.use(vite.middlewares);
   } else {
-    app.use('/Mon-Compagnon', express.static(path.resolve(import.meta.dirname, 'dist')));
-    app.use(express.static(path.resolve(import.meta.dirname, 'dist')));
+    const distDir = path.resolve(import.meta.dirname, 'dist');
+    app.use('/Sc-nariste', express.static(distDir));
+    app.use('/Mon-Compagnon', express.static(distDir));
+    app.use(express.static(distDir));
     app.get('*', (req, res) => {
-      res.sendFile(path.resolve(import.meta.dirname, 'dist', 'index.html'));
+      res.sendFile(path.resolve(distDir, 'index.html'));
     });
   }
 

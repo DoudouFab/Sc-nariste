@@ -6,7 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
-    base: '/Mon-Compagnon/',
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
@@ -22,7 +22,7 @@ export default defineConfig(() => {
           'pwa-maskable-512x512.png',
         ],
         manifest: {
-          id: '/Mon-Compagnon/',
+          id: './',
           name: 'Créateur de Scénarios – Chroniques Oubliées',
           short_name: 'Scénarios CO',
           description:
@@ -30,23 +30,23 @@ export default defineConfig(() => {
           theme_color: '#17110c',
           background_color: '#0f0d0b',
           display: 'standalone',
-          start_url: '/Mon-Compagnon/',
-          scope: '/Mon-Compagnon/',
+          start_url: './',
+          scope: './',
           icons: [
             {
-              src: '/Mon-Compagnon/pwa-192x192.png',
+              src: 'pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/Mon-Compagnon/pwa-512x512.png',
+              src: 'pwa-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/Mon-Compagnon/pwa-maskable-512x512.png',
+              src: 'pwa-maskable-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -92,6 +92,16 @@ export default defineConfig(() => {
           enabled: false,
         },
       }),
+      {
+        name: 'inject-dev-manifest',
+        apply: 'serve',
+        transformIndexHtml(html) {
+          return html.replace(
+            '</head>',
+            '    <link rel="manifest" href="./manifest.webmanifest" />\n  </head>'
+          );
+        },
+      },
       {
         name: 'disable-hmr-websocket',
         apply: 'serve',

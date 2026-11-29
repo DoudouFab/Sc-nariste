@@ -27,11 +27,7 @@ export const PWAInstallButton: React.FC = () => {
   };
 
   const currentUrl =
-    typeof window !== 'undefined'
-      ? window.location.pathname === '/'
-        ? `${window.location.origin}/Mon-Compagnon/${window.location.search}${window.location.hash}`
-        : window.location.href
-      : '/Mon-Compagnon/';
+    typeof window !== 'undefined' ? window.location.href : './';
 
   return (
     <>
@@ -61,7 +57,7 @@ export const PWAInstallButton: React.FC = () => {
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <img
-                  src="/Mon-Compagnon/pwa-192x192.png"
+                  src="./pwa-192x192.png"
                   alt="Logo Créateur de Scénarios"
                   className="w-11 h-11 rounded-xl border border-[var(--co-accent)]/70 shadow-md shrink-0 bg-[#100903]"
                 />

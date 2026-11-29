@@ -101,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-2.5 shrink-0">
           <div className={`w-10 h-10 rounded-xl p-[2px] shadow-md flex items-center justify-center shrink-0 ${badgeGradient}`}>
             <img
-              src="/Mon-Compagnon/pwa-192x192.png"
+              src="./pwa-192x192.png"
               alt="Logo Créateur de Scénarios Chroniques Oubliées"
               className="w-full h-full rounded-[10px] object-cover bg-[#100903]"
             />
