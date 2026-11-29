@@ -1,8 +1,43 @@
-import { Router, Request, Response } from 'express';
+import fs from 'fs';
+import path from 'path';
+import express, { type Request, type Response } from 'express';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
-import { THARNEA_ARTIFACTS, THARNEA_MONSTERS } from '../src/data/tharneaSupplement';
 
-const router = Router();
+const router = express.Router();
+
+let cachedMonsterSample: string | null = null;
+let cachedArtifactSample: string | null = null;
+
+function loadTharneaSamples(): { monsterSample: string; artifactSample: string } {
+  if (cachedMonsterSample !== null && cachedArtifactSample !== null) {
+    return { monsterSample: cachedMonsterSample, artifactSample: cachedArtifactSample };
+  }
+  try {
+    const filePath = path.resolve(import.meta.dirname, '..', 'src', 'data', 'tharneaSupplement.ts');
+    const src = fs.readFileSync(filePath, 'utf-8');
+
+    const monstersSection = src.split('export const THARNEA_MONSTERS')[1]?.split('export const ')[0] || '';
+    const mMatches = [...monstersSection.matchAll(/n:\s*'([^']+)'[\s\S]{0,160}?nc:\s*'([^']+)'/g)];
+    cachedMonsterSample = mMatches
+      .slice(0, 32)
+      .map((m) => `${m[1]} (NC ${m[2]})`)
+      .join(', ');
+
+    const artifactsSection = src.split('export const THARNEA_ARTIFACTS')[1]?.split('export const ')[0] || '';
+    const aMatches = [...artifactsSection.matchAll(/n:\s*'([^']+)'[\s\S]{0,160}?cat:\s*'([^']+)'/g)];
+    cachedArtifactSample = aMatches
+      .slice(0, 24)
+      .map((a) => `${a[1]} [${a[2]}]`)
+      .join(', ');
+  } catch {
+    cachedMonsterSample = cachedMonsterSample || '';
+    cachedArtifactSample = cachedArtifactSample || '';
+  }
+  return {
+    monsterSample: cachedMonsterSample || 'Rat de Cathédrale (NC 1/2), Ombre des Failles (NC 3)',
+    artifactSample: cachedArtifactSample || 'Relique de l’Obscure [Artéfact]',
+  };
+}
 
 function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -31,12 +66,7 @@ function buildTharneaCatalogDigest(
   const thPct = Math.max(0, Math.min(100, Math.round(Number(tharneaDominancePct ?? 50))));
   if (thPct === 0 && includeTharneaCatalog === false) return '';
 
-  const monsterSample = THARNEA_MONSTERS.slice(0, 32)
-    .map((m) => `${m.n} (NC ${m.nc})`)
-    .join(', ');
-  const artifactSample = THARNEA_ARTIFACTS.slice(0, 24)
-    .map((a) => `${a.n} [${a.cat}]`)
-    .join(', ');
+  const { monsterSample, artifactSample } = loadTharneaSamples();
 
   return `
 === SUPPLÉMENT THARNÉA DISPONIBLE (SORTS, CATALOGUE & BESTIAIRE) ===
@@ -94,6 +124,7 @@ const GENRE_LABELS: Record<string, string> = {
   social: 'Social & Diplomatie',
   exploration: 'Exploration & Aventure',
   infiltration: 'Infiltration & Filature',
+  emerveillement: 'Émerveillement & Féerie',
 };
 
 function describeGenreMix(genreMix: Record<string, number> | undefined): string {
@@ -110,7 +141,7 @@ function describeGenreMix(genreMix: Record<string, number> | undefined): string 
     .sort((a, b) => b.pct - a.pct);
 
   if (entries.length === 0) {
-    return 'Direction scénaristique : 100% libre — choisis librement le meilleur équilibre entre intrigue, enquête, action, énigmes, tension, social et exploration.';
+    return 'Direction scénaristique : 100% libre — choisis librement le meilleur équilibre entre intrigue, enquête, action, énigmes, tension, social, exploration et émerveillement.';
   }
 
   const assigned = entries.reduce((sum, e) => sum + e.pct, 0);

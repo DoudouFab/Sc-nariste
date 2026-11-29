@@ -132,6 +132,12 @@ export const SCENARIO_GENRE_DIMENSIONS: GenreDimensionMeta[] = [
     description: 'Discrétion, cambriolage, couverture, espionnage et vol discret.',
     barColor: '#6366f1',
   },
+  {
+    id: 'emerveillement',
+    label: 'Émerveillement & Féerie',
+    description: 'Merveilles arcaniques, lieux enchanteurs, poésie, créatures fabuleuses et découvertes grandioses.',
+    barColor: '#2dd4bf',
+  },
 ];
 
 export const DEFAULT_GENRE_MIX: GenreMixMap = {
@@ -143,6 +149,7 @@ export const DEFAULT_GENRE_MIX: GenreMixMap = {
   social: 0,
   exploration: 0,
   infiltration: 0,
+  emerveillement: 0,
 };
 
 export const GENRE_MIX_PRESETS: { id: string; label: string; mix: GenreMixMap }[] = [
@@ -163,6 +170,7 @@ export const GENRE_MIX_PRESETS: { id: string; label: string; mix: GenreMixMap }[
       social: 15,
       exploration: 0,
       infiltration: 0,
+      emerveillement: 0,
     },
   },
   {
@@ -177,6 +185,22 @@ export const GENRE_MIX_PRESETS: { id: string; label: string; mix: GenreMixMap }[
       social: 5,
       exploration: 25,
       infiltration: 0,
+      emerveillement: 0,
+    },
+  },
+  {
+    id: 'feerie_merveilles',
+    label: 'Émerveillement & Aventure',
+    mix: {
+      intrigue: 10,
+      enquete: 10,
+      action: 10,
+      enigmes: 15,
+      peur: 0,
+      social: 10,
+      exploration: 20,
+      infiltration: 0,
+      emerveillement: 25,
     },
   },
   {
@@ -191,6 +215,7 @@ export const GENRE_MIX_PRESETS: { id: string; label: string; mix: GenreMixMap }[
       social: 0,
       exploration: 0,
       infiltration: 0,
+      emerveillement: 0,
     },
   },
   {
@@ -205,6 +230,7 @@ export const GENRE_MIX_PRESETS: { id: string; label: string; mix: GenreMixMap }[
       social: 10,
       exploration: 0,
       infiltration: 25,
+      emerveillement: 0,
     },
   },
 ];

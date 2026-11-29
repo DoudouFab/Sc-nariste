@@ -3,7 +3,7 @@ import express from 'express';
 import http from 'http';
 import path from 'path';
 import { WebSocketServer, WebSocket } from 'ws';
-import scenarioRouter from './server/scenarioRoutes';
+import scenarioRouter from './server/scenarioRoutes.ts';
 
 const app = express();
 const server = http.createServer(app);

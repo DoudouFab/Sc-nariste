@@ -10,7 +10,8 @@ export type GenreDimensionId =
   | 'peur'
   | 'social'
   | 'exploration'
-  | 'infiltration';
+  | 'infiltration'
+  | 'emerveillement';
 
 export type GenreMixMap = Record<GenreDimensionId, number>;
 
