@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useRef } from 'react';
 import { GameSystem } from '../types/chroniques';
 import { getDatabaseForSystem, SystemCatalogBundle } from '../data/coDatabase';
 
@@ -31,16 +31,24 @@ export const GameSystemProvider: React.FC<GameSystemProviderProps> = ({
   setGameSystem,
   children,
 }) => {
+  const setGameSystemRef = useRef(setGameSystem);
+  setGameSystemRef.current = setGameSystem;
+
+  const stableSetGameSystem = useCallback((sys: GameSystem) => {
+    setGameSystemRef.current(sys);
+  }, []);
+
+  const db = useMemo(() => getDatabaseForSystem(gameSystem), [gameSystem]);
+
   const value = useMemo<GameSystemContextValue>(() => {
-    const db = getDatabaseForSystem(gameSystem);
     return {
       gameSystem,
-      setGameSystem,
+      setGameSystem: stableSetGameSystem,
       isCoc: gameSystem === 'coc',
       isHp: gameSystem === 'hp',
       db,
     };
-  }, [gameSystem, setGameSystem]);
+  }, [gameSystem, stableSetGameSystem, db]);
 
   return (
     <GameSystemContext.Provider value={value}>

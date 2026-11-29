@@ -77,8 +77,11 @@ export interface ScenarioScene {
   title: string;
   durationMinutes: number;
   sceneType: string;
+  locationName?: string;
+  settingDescription?: string;
   readAloudText: string;
   gmGuidance: string;
+  transitionGuide?: string;
   challengesAndTests: string[];
   encounters: string;
   levelUpTrigger?: string;
@@ -89,6 +92,7 @@ export interface ScenarioSession {
   title: string;
   estimatedHours: number;
   objective: string;
+  sessionBriefing?: string;
   scenes: ScenarioScene[];
   cliffhanger: string;
 }
@@ -105,6 +109,21 @@ export interface ScenarioNpcBrief {
   profilId?: string;
 }
 
+export interface ScenarioLocationDetail {
+  name: string;
+  atmosphere: string;
+  visualDetails?: string;
+  tacticalAndInteractions?: string;
+  secrets: string;
+}
+
+export interface ScenarioEndingOption {
+  outcome: string;
+  description: string;
+  needsFollowUp?: boolean;
+  followUpHook?: string;
+}
+
 export interface GeneratedScenario {
   id: string;
   createdAt: number;
@@ -118,13 +137,20 @@ export interface GeneratedScenario {
   sharedQuestGoal: string;
   groupConcept: string;
   openingHook: string;
+  openingStaging?: {
+    readAloudIntro: string;
+    gmSetupNotes: string;
+  };
   pjGoals: PjGoalEntry[];
   levelProgressionSummary: string;
-  keyLocations: { name: string; atmosphere: string; secrets: string }[];
+  keyLocations: ScenarioLocationDetail[];
   sessions: ScenarioSession[];
   npcBriefs: ScenarioNpcBrief[];
-  endingsAndRewards: { outcome: string; description: string }[];
+  endingsAndRewards: ScenarioEndingOption[];
   generatedNpcsJson?: Character[];
+  parentScenarioId?: string;
+  parentScenarioTitle?: string;
+  sequelOriginOutcome?: string;
 }
 
 export interface RawGeneratedNpcPayload {

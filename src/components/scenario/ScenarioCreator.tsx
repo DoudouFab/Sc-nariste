@@ -9,6 +9,7 @@ import {
   FileJson,
   FileUp,
   Loader2,
+  Plus,
   RefreshCw,
   Skull,
   Sliders,
@@ -216,6 +217,8 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
     DEFAULT_MINIONS_BY_MODE[mode][0],
   ]);
   const [customMinionNote, setCustomMinionNote] = useState<string>('');
+  const [customMinionInput, setCustomMinionInput] = useState<string>('');
+  const [customMinions, setCustomMinions] = useState<MinionTypeOption[]>([]);
   const [isLoadingAntagonists, setIsLoadingAntagonists] = useState<boolean>(false);
 
   // Étape 6 : Groupe, Situation & Objectifs
@@ -230,6 +233,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
   // Étape 7 : Scénario généré
   const [generatedScenario, setGeneratedScenario] = useState<GeneratedScenario | null>(null);
   const [isGeneratingScenario, setIsGeneratingScenario] = useState<boolean>(false);
+  const [isGeneratingSequel, setIsGeneratingSequel] = useState<boolean>(false);
 
   // Étape 8 : JSON des PNJ présents
   const [generatedNpcs, setGeneratedNpcs] = useState<Character[]>([]);
@@ -406,6 +410,8 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
     setLastHooksInputSig('');
     setAiVillains([]);
     setAiMinions([]);
+    setCustomMinions([]);
+    setCustomMinionInput('');
     setSelectedVillain(DEFAULT_VILLAINS_BY_MODE[mode][0]);
     setSelectedMinions([DEFAULT_MINIONS_BY_MODE[mode][0]]);
     setCustomMinionNote('');
@@ -421,8 +427,15 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetSignal]);
 
-  // Synchronise les propositions par défaut si le mode change depuis l'en-tête ou l'étape 1
+  const prevModeRef = useRef<ScenarioMode>(mode);
+
+  // Synchronise les propositions par défaut UNIQUEMENT lorsque le mode change réellement
   useEffect(() => {
+    if (prevModeRef.current === mode) {
+      return;
+    }
+    prevModeRef.current = mode;
+
     if (skipModeResetRef.current) {
       skipModeResetRef.current = false;
       return;
@@ -431,6 +444,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
     setSelectedMinions([DEFAULT_MINIONS_BY_MODE[mode][0]]);
     setAiVillains([]);
     setAiMinions([]);
+    setCustomMinions([]);
     setHookOptions([]);
     setSelectedHook(null);
     setLastHooksInputSig('');
@@ -700,7 +714,11 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
         genreMix,
         customThemePrompt: customThemePrompt.trim(),
       });
-      const hooks = Array.isArray(data.hooks) ? data.hooks : [];
+      const batchTs = Date.now();
+      const hooks = (Array.isArray(data.hooks) ? data.hooks : []).map((h, idx) => ({
+        ...h,
+        id: `hook_${batchTs}_${idx}_${String(h?.id || 'h').replace(/[^a-zA-Z0-9_-]/g, '')}`,
+      }));
       setHookOptions(hooks);
       setLastHooksInputSig(sigAtStart);
       if (hooks.length > 0) {
@@ -735,8 +753,15 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
         genreMix,
         selectedHook,
       });
-      const villains = Array.isArray(data.villains) ? data.villains : [];
-      const minions = Array.isArray(data.minions) ? data.minions : [];
+      const batchTs = Date.now();
+      const villains = (Array.isArray(data.villains) ? data.villains : []).map((v, idx) => ({
+        ...v,
+        id: `ai_v_${batchTs}_${idx}_${String(v.id || 'v').replace(/[^a-zA-Z0-9_-]/g, '')}`,
+      }));
+      const minions = (Array.isArray(data.minions) ? data.minions : []).map((m, idx) => ({
+        ...m,
+        id: `ai_m_${batchTs}_${idx}_${String(m.id || 'm').replace(/[^a-zA-Z0-9_-]/g, '')}`,
+      }));
       setAiVillains(villains);
       setAiMinions(minions);
       if (villains.length > 0) setSelectedVillain(villains[0]);
@@ -769,7 +794,11 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
           selectedMinions,
         }
       );
-      const premises = Array.isArray(data.premises) ? data.premises : [];
+      const batchTs = Date.now();
+      const premises = (Array.isArray(data.premises) ? data.premises : []).map((p, idx) => ({
+        ...p,
+        id: `prem_${batchTs}_${idx}_${String(p?.id || 'p').replace(/[^a-zA-Z0-9_-]/g, '')}`,
+      }));
       setGroupPremises(premises);
       if (premises.length > 0) {
         applyGroupPremise(premises[0]);
@@ -801,9 +830,9 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
     );
   };
 
-  // Étape 7 : Génération complète du scénario MJ
-  const handleGenerateFullScenario = async () => {
-    pushSnapshot('Génération du scénario MJ');
+  // Étape 7 : Génération complète du scénario MJ (ou nouveau tirage)
+  const runGenerateScenario = async (variationSeed?: string) => {
+    pushSnapshot(variationSeed ? 'Nouveau tirage du scénario MJ' : 'Génération du scénario MJ');
     setIsGeneratingScenario(true);
     try {
       const payload = await postJson<Omit<GeneratedScenario, 'id' | 'createdAt' | 'mode' | 'pjGoals'>>(
@@ -826,6 +855,7 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
           openingSituation,
           sharedGoal,
           pjGoals,
+          ...(variationSeed ? { variationSeed } : {}),
         },
         75000
       );
@@ -846,11 +876,80 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
       const updatedList = [fullScenario, ...savedScenarios.filter((s) => s.id !== fullScenario.id)];
       onUpdateSavedScenarios(updatedList);
       setStep(7);
-      onShowToast('Scénario MJ complet généré et sauvegardé.');
+      onShowToast(
+        variationSeed
+          ? 'Nouveau tirage du scénario généré et sauvegardé.'
+          : 'Scénario MJ complet généré et sauvegardé.'
+      );
     } catch (err: any) {
       setApiError(err.message || 'Impossible de générer le scénario.');
     } finally {
       setIsGeneratingScenario(false);
+    }
+  };
+
+  const handleGenerateFullScenario = () => runGenerateScenario();
+  const handleRegenerateScenario = () => runGenerateScenario(`reroll_${Date.now()}`);
+
+  // Génération d'une suite ou quête secondaire depuis un dénouement
+  const handleGenerateSequel = async (params: {
+    outcome: string;
+    description: string;
+    customNote: string;
+    sessionCount: number;
+    sessionDurationHours: number;
+  }) => {
+    if (!generatedScenario) return;
+    pushSnapshot(`Suite de « ${generatedScenario.title} »`);
+    setIsGeneratingSequel(true);
+    window.scrollTo(0, 0);
+    try {
+      const payload = await postJson<
+        Omit<GeneratedScenario, 'id' | 'createdAt' | 'mode' | 'pjGoals'>
+      >(
+        '/api/scenario/generate-sequel',
+        {
+          previousScenario: generatedScenario,
+          selectedOutcome: params.outcome,
+          selectedOutcomeDescription: params.description,
+          customFollowUpNote: params.customNote,
+          sessionCount: params.sessionCount,
+          sessionDurationHours: params.sessionDurationHours,
+          mode: generatedScenario.mode,
+          tharneaDominancePct: generatedScenario.tharneaDominancePct ?? tharneaDominancePct,
+          genreMix: generatedScenario.genreMix || genreMix,
+        },
+        75000
+      );
+
+      const sequelScenario: GeneratedScenario = {
+        ...payload,
+        id: `scen_${Date.now()}`,
+        createdAt: Date.now(),
+        mode: generatedScenario.mode,
+        ...(generatedScenario.mode === 'cof_tharnea'
+          ? { tharneaDominancePct: generatedScenario.tharneaDominancePct ?? tharneaDominancePct }
+          : {}),
+        genreMix: generatedScenario.genreMix
+          ? { ...generatedScenario.genreMix }
+          : { ...genreMix },
+        pjGoals: [...generatedScenario.pjGoals],
+        parentScenarioId: generatedScenario.id,
+        parentScenarioTitle: generatedScenario.title,
+        sequelOriginOutcome: params.outcome,
+      };
+
+      setGeneratedScenario(sequelScenario);
+      setGeneratedNpcs([]);
+      setGeneratedCombatants([]);
+      const updatedList = [sequelScenario, ...savedScenarios];
+      onUpdateSavedScenarios(updatedList);
+      setStep(7);
+      onShowToast(`Suite « ${sequelScenario.title} » générée et sauvegardée.`);
+    } catch (err: any) {
+      setApiError(err.message || 'Impossible de générer la suite du scénario.');
+    } finally {
+      setIsGeneratingSequel(false);
     }
   };
 
@@ -954,22 +1053,76 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
 
   const availableVillainsList = useMemo(() => {
     const defaults = DEFAULT_VILLAINS_BY_MODE[mode] || [];
-    if (aiVillains.length === 0) return defaults;
-    return [...aiVillains, ...defaults];
+    const merged = [...aiVillains, ...defaults];
+    const seen = new Set<string>();
+    return merged.filter((v) => {
+      const key = `${v.id}::${v.name.trim().toLowerCase()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   }, [aiVillains, mode]);
 
   const availableMinionsList = useMemo(() => {
     const defaults = DEFAULT_MINIONS_BY_MODE[mode] || [];
-    if (aiMinions.length === 0) return defaults;
-    return [...aiMinions, ...defaults];
-  }, [aiMinions, mode]);
+    const merged = [...customMinions, ...aiMinions, ...defaults];
+    const seenIds = new Set<string>();
+    const seenLabels = new Set<string>();
+    return merged.filter((m) => {
+      const idKey = m.id.trim().toLowerCase();
+      const labelKey = m.label.trim().toLowerCase();
+      if (seenIds.has(idKey) || seenLabels.has(labelKey)) return false;
+      seenIds.add(idKey);
+      seenLabels.add(labelKey);
+      return true;
+    });
+  }, [customMinions, aiMinions, mode]);
+
+  const isMinionSelected = (minion: MinionTypeOption) => {
+    const targetLabel = minion.label.trim().toLowerCase();
+    return selectedMinions.some(
+      (m) => m.id === minion.id || m.label.trim().toLowerCase() === targetLabel
+    );
+  };
 
   const toggleMinion = (minion: MinionTypeOption) => {
+    const targetLabel = minion.label.trim().toLowerCase();
     setSelectedMinions((prev) => {
-      const exists = prev.some((m) => m.id === minion.id);
-      if (exists) return prev.filter((m) => m.id !== minion.id);
+      const exists = prev.some(
+        (m) => m.id === minion.id || m.label.trim().toLowerCase() === targetLabel
+      );
+      if (exists) {
+        return prev.filter(
+          (m) => m.id !== minion.id && m.label.trim().toLowerCase() !== targetLabel
+        );
+      }
       return [...prev, minion];
     });
+  };
+
+  const handleAddCustomMinion = () => {
+    const label = customMinionInput.trim();
+    if (!label) return;
+    pushSnapshot('Ajout d’un type d’accolyte personnalisé');
+    const existing = availableMinionsList.find(
+      (m) => m.label.trim().toLowerCase() === label.toLowerCase()
+    );
+    if (existing) {
+      if (!isMinionSelected(existing)) {
+        setSelectedMinions((prev) => [...prev, existing]);
+      }
+      setCustomMinionInput('');
+      return;
+    }
+    const newMinion: MinionTypeOption = {
+      id: `custom_m_${Date.now()}`,
+      label,
+      description: 'Type d’accolyte personnalisé ajouté par le MJ.',
+    };
+    setCustomMinions((prev) => [newMinion, ...prev]);
+    setSelectedMinions((prev) => [...prev, newMinion]);
+    setCustomMinionInput('');
+    onShowToast(`Accolyte « ${label} » ajouté et coché.`);
   };
 
   const npcsJsonString = useMemo(
@@ -2318,31 +2471,54 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
 
           {/* Accolytes & Sbires */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--co-muted)] flex items-center gap-1.5">
-              <Swords className="w-3.5 h-3.5 text-[var(--co-accent)]" /> Types d’Accolytes &amp; Sbires (sélection multiple)
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--co-muted)] flex items-center gap-1.5">
+                <Swords className="w-3.5 h-3.5 text-[var(--co-accent)]" /> Types d’Accolytes &amp; Sbires ({selectedMinions.length} coché{selectedMinions.length > 1 ? 's' : ''})
+              </h3>
+              {selectedMinions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    pushSnapshot('Désélection des accolytes');
+                    setSelectedMinions([]);
+                  }}
+                  className="px-2.5 py-1 rounded-md border border-[var(--co-border)] bg-[var(--co-sub)] hover:bg-[var(--co-elev)] text-[11px] font-semibold text-[var(--co-text-soft)] cursor-pointer"
+                >
+                  Tout décocher
+                </button>
+              )}
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {availableMinionsList.map((m) => {
-                const isSelected = selectedMinions.some((item) => item.id === m.id);
+                const isSelected = isMinionSelected(m);
                 return (
                   <button
                     key={m.id}
                     type="button"
+                    role="checkbox"
+                    aria-checked={isSelected}
                     onClick={() => {
                       pushSnapshot('Choix des accolytes');
                       toggleMinion(m);
                     }}
-                    className={`text-left rounded-lg border p-3.5 transition-all cursor-pointer space-y-1 ${
+                    className={`text-left rounded-lg border p-3.5 transition-all cursor-pointer space-y-1.5 ${
                       isSelected
                         ? 'border-[var(--co-accent)] bg-[var(--co-accent-bg)]'
                         : 'border-[var(--co-border)] bg-[var(--co-inset)] hover:border-[var(--co-border-strong)]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-start justify-between gap-2">
                       <span className="text-xs font-bold text-[var(--co-text)]">{m.label}</span>
-                      {isSelected && (
-                        <Check className="w-3.5 h-3.5 text-[var(--co-accent-bright)] shrink-0" />
-                      )}
+                      <span
+                        aria-hidden="true"
+                        className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                          isSelected
+                            ? 'border-[var(--co-accent)] bg-[var(--co-accent)] text-[var(--co-accent-fg)]'
+                            : 'border-[var(--co-border-strong)] bg-[var(--co-sub)]'
+                        }`}
+                      >
+                        {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                      </span>
                     </div>
                     <p className="text-[11px] text-[var(--co-text-soft)] leading-snug">
                       {m.description}
@@ -2351,11 +2527,35 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
                 );
               })}
             </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={customMinionInput}
+                onChange={(e) => setCustomMinionInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddCustomMinion();
+                  }
+                }}
+                placeholder="Ajouter un type d’accolyte personnalisé (ex : Mercenaires gobelins, Agents dormants)..."
+                className="flex-1 px-3.5 py-2 rounded-lg bg-[var(--co-inset)] border border-[var(--co-border)] text-xs text-[var(--co-text)] outline-none focus:border-[var(--co-accent)]"
+              />
+              <button
+                type="button"
+                onClick={handleAddCustomMinion}
+                disabled={!customMinionInput.trim()}
+                className="px-3.5 py-2 rounded-lg border border-[var(--co-border-strong)] bg-[var(--co-sub)] hover:bg-[var(--co-elev)] text-xs font-bold text-[var(--co-accent-bright)] flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-50"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Ajouter ce type</span>
+              </button>
+            </div>
             <input
               type="text"
               value={customMinionNote}
               onChange={(e) => setCustomMinionNote(e.target.value)}
-              placeholder="Précision ou autre type d’accolyte personnalisé (optionnel)..."
+              placeholder="Consigne complémentaire sur les sbires (nombre, tactique, lien avec les PJ)..."
               className="w-full px-3.5 py-2 rounded-lg bg-[var(--co-inset)] border border-[var(--co-border)] text-xs text-[var(--co-text)] outline-none focus:border-[var(--co-accent)]"
             />
           </div>
@@ -2585,14 +2785,18 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
       {/* ÉTAPE 7 : SCÉNARIO COMPLET POUR MJ */}
       {step === 7 && (
         <section className="space-y-5">
-          {isGeneratingScenario ? (
+          {isGeneratingScenario || isGeneratingSequel ? (
             <div className="rounded-xl border border-[var(--co-border)] bg-[var(--co-panel)] p-10 text-center space-y-3">
               <Loader2 className="w-8 h-8 animate-spin text-[var(--co-accent)] mx-auto" />
               <h2 className="font-serif-co text-lg font-bold text-[var(--co-accent-bright)]">
-                Rédaction du dossier MJ en cours…
+                {isGeneratingSequel
+                  ? 'Rédaction de la suite / quête secondaire en cours…'
+                  : 'Rédaction du dossier MJ en cours…'}
               </h2>
               <p className="text-xs sm:text-sm text-[var(--co-text-soft)] max-w-md mx-auto">
-                Structuration des {sessionCount} séance(s) de {sessionDurationHours}h, placement des tests Chroniques Oubliées et des secrets des PNJ.
+                {isGeneratingSequel
+                  ? 'Reprise des conséquences, des PNJ survivants, des transitions MJ et des nouveaux lieux.'
+                  : `Structuration des ${sessionCount} séance(s) de ${sessionDurationHours}h, mise en situation, transitions MJ et secrets des PNJ.`}
               </p>
             </div>
           ) : generatedScenario ? (
@@ -2600,6 +2804,10 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
               scenario={generatedScenario}
               onGoToNpcJson={handleGenerateNpcsJson}
               isGeneratingNpcs={isGeneratingNpcs}
+              onRegenerateScenario={handleRegenerateScenario}
+              isRegeneratingScenario={isGeneratingScenario}
+              onGenerateSequel={handleGenerateSequel}
+              isGeneratingSequel={isGeneratingSequel}
               onShowToast={onShowToast}
             />
           ) : (

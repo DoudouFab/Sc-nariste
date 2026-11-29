@@ -212,25 +212,57 @@ input[type=range].slider-mana::-webkit-slider-thumb {
   box-shadow: 0 0 6px rgba(141,187,255,0.7);
 }
 
-/* Print layout for paper A4 character sheet */
+/* Print layout for paper A4 MJ scenario dossier & character sheet */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 13mm;
+  }
+  html,
   body {
     background: #ffffff !important;
     color: #111111 !important;
-    font-size: 10pt !important;
+    font-size: 9.5pt !important;
     padding: 0 !important;
+    margin: 0 !important;
   }
-  header, nav, .no-print, button, input[type=range], .v-bar, .no-print-area {
+  header,
+  nav,
+  .no-print,
+  button,
+  input[type=range],
+  .v-bar,
+  .no-print-area {
     display: none !important;
+  }
+  .print-card,
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .print-card {
     background: #ffffff !important;
     border: 1px solid #444444 !important;
     color: #000000 !important;
     box-shadow: none !important;
-    page-break-inside: avoid;
     margin-bottom: 8px !important;
     padding: 8px !important;
+  }
+  .print-dossier {
+    display: block !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .print-dossier h1,
+  .print-dossier h2,
+  .print-dossier h3,
+  .print-dossier h4,
+  .print-dossier p,
+  .print-dossier li,
+  .print-dossier span,
+  .print-dossier strong,
+  .print-dossier div {
+    color: #111111 !important;
   }
   h1, h2, h3, h4, b, i, span, small, p {
     color: #000000 !important;

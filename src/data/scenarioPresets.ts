@@ -363,6 +363,13 @@ export function buildScenarioMarkdown(scenario: GeneratedScenario): string {
   lines.push(`# ${scenario.title}`);
   if (scenario.subtitle) lines.push(`*${scenario.subtitle}*`);
   lines.push('');
+  if (scenario.parentScenarioTitle) {
+    lines.push(
+      `- **Suite directe de** : ${scenario.parentScenarioTitle}${
+        scenario.sequelOriginOutcome ? ` (Suite à : ${scenario.sequelOriginOutcome})` : ''
+      }`
+    );
+  }
   lines.push(`- **Univers** : ${SCENARIO_MODES.find((m) => m.id === scenario.mode)?.label || scenario.mode}`);
   if (scenario.mode === 'cof_tharnea') {
     const thPct = Math.max(0, Math.min(100, Math.round(Number(scenario.tharneaDominancePct ?? 50))));
@@ -391,6 +398,17 @@ export function buildScenarioMarkdown(scenario: GeneratedScenario): string {
   lines.push('## Situation de départ');
   lines.push(scenario.openingHook);
   lines.push('');
+  if (scenario.openingStaging) {
+    lines.push('## Mise en situation & Lancement');
+    if (scenario.openingStaging.readAloudIntro) {
+      lines.push(`> ${scenario.openingStaging.readAloudIntro}`);
+      lines.push('');
+    }
+    if (scenario.openingStaging.gmSetupNotes) {
+      lines.push(`**Mise en place MJ :** ${scenario.openingStaging.gmSetupNotes}`);
+      lines.push('');
+    }
+  }
   lines.push('## Objectifs individuels des PJ');
   scenario.pjGoals.forEach((g) => {
     const details = [g.raceLabel, g.profilLabel, g.archetypeHint].filter(Boolean).join(' · ');
@@ -400,22 +418,38 @@ export function buildScenarioMarkdown(scenario: GeneratedScenario): string {
   lines.push('## Lieux clés');
   scenario.keyLocations.forEach((loc) => {
     lines.push(`### ${loc.name}`);
-    lines.push(`${loc.atmosphere}`);
-    lines.push(`*Secrets :* ${loc.secrets}`);
+    lines.push(`**Ambiance :** ${loc.atmosphere}`);
+    if (loc.visualDetails) lines.push(`**Descriptif sensoriel :** ${loc.visualDetails}`);
+    if (loc.tacticalAndInteractions)
+      lines.push(`**Interactions & Enjeux :** ${loc.tacticalAndInteractions}`);
+    lines.push(`*Secrets MJ :* ${loc.secrets}`);
     lines.push('');
   });
   lines.push('## Déroulé par Séance');
   scenario.sessions.forEach((s) => {
     lines.push(`### Séance ${s.sessionNumber} — ${s.title} (${s.estimatedHours}h)`);
     lines.push(`**Objectif de la séance :** ${s.objective}`);
+    if (s.sessionBriefing) {
+      lines.push(`**Fil conducteur MJ :** ${s.sessionBriefing}`);
+    }
     lines.push('');
     s.scenes.forEach((sc, idx) => {
-      lines.push(`#### Scène ${idx + 1} : ${sc.title} [${sc.sceneType} · ~${sc.durationMinutes} min]`);
+      lines.push(
+        `#### Scène ${idx + 1} : ${sc.title} [${sc.sceneType} · ~${sc.durationMinutes} min]${
+          sc.locationName ? ` — Lieu : ${sc.locationName}` : ''
+        }`
+      );
+      if (sc.settingDescription) {
+        lines.push(`**Descriptif du décor :** ${sc.settingDescription}`);
+      }
       if (sc.readAloudText) {
         lines.push(`> ${sc.readAloudText}`);
         lines.push('');
       }
       lines.push(`**Notes MJ :** ${sc.gmGuidance}`);
+      if (sc.transitionGuide) {
+        lines.push(`**Transition MJ (A → B) :** ${sc.transitionGuide}`);
+      }
       if (sc.challengesAndTests.length > 0) {
         lines.push('**Tests & Défis :**');
         sc.challengesAndTests.forEach((t) => lines.push(`- ${t}`));
@@ -441,6 +475,9 @@ export function buildScenarioMarkdown(scenario: GeneratedScenario): string {
   lines.push('## Dénouements & Récompenses');
   scenario.endingsAndRewards.forEach((e) => {
     lines.push(`- **${e.outcome}** : ${e.description}`);
+    if (e.followUpHook) {
+      lines.push(`  - *Piste de suite / Quête secondaire :* ${e.followUpHook}`);
+    }
   });
   return lines.join('\n');
 }

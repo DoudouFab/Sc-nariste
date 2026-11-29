@@ -140,6 +140,8 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: str
   }
 }
 
+let primaryDegradedUntil = 0;
+
 async function callGeminiJson<T>(params: {
   systemInstruction: string;
   prompt: string;
@@ -151,12 +153,19 @@ async function callGeminiJson<T>(params: {
   const ai = getGeminiClient();
   const primaryTimeout = params.primaryTimeoutMs ?? 9000;
   const fallbackTimeout = params.fallbackTimeoutMs ?? 25000;
+  const now = Date.now();
+  const skipPrimary = now < primaryDegradedUntil;
 
-  const attempts: Array<{ model: string; useThinking: boolean; delayMs: number; timeoutMs: number }> = [
-    { model: PRIMARY_MODEL, useThinking: true, delayMs: 0, timeoutMs: primaryTimeout },
-    { model: FALLBACK_MODEL, useThinking: false, delayMs: 150, timeoutMs: fallbackTimeout },
-    { model: FALLBACK_MODEL, useThinking: false, delayMs: 800, timeoutMs: fallbackTimeout },
-  ];
+  const attempts: Array<{ model: string; useThinking: boolean; delayMs: number; timeoutMs: number }> = skipPrimary
+    ? [
+        { model: FALLBACK_MODEL, useThinking: false, delayMs: 0, timeoutMs: fallbackTimeout },
+        { model: FALLBACK_MODEL, useThinking: false, delayMs: 700, timeoutMs: fallbackTimeout },
+      ]
+    : [
+        { model: PRIMARY_MODEL, useThinking: true, delayMs: 0, timeoutMs: primaryTimeout },
+        { model: FALLBACK_MODEL, useThinking: false, delayMs: 150, timeoutMs: fallbackTimeout },
+        { model: FALLBACK_MODEL, useThinking: false, delayMs: 800, timeoutMs: fallbackTimeout },
+      ];
 
   let lastError: any;
   for (const step of attempts) {
@@ -188,7 +197,12 @@ async function callGeminiJson<T>(params: {
       return JSON.parse(rawText) as T;
     } catch (err: any) {
       lastError = err;
-      console.warn(`[Scenario Gemini Attempt Failed] model=${step.model}:`, err?.status || err?.code || err?.message);
+      if (step.model === PRIMARY_MODEL && isTransientError(err)) {
+        primaryDegradedUntil = Date.now() + 180_000;
+        console.info(`[Scenario Gemini Failover] ${PRIMARY_MODEL} indisponible (${err?.status || err?.code || 'err'}), bascule sur ${FALLBACK_MODEL}.`);
+      } else {
+        console.warn(`[Scenario Gemini Attempt Failed] model=${step.model}:`, err?.status || err?.code || err?.message);
+      }
       if (!isTransientError(err)) {
         break;
       }
@@ -453,6 +467,151 @@ Réponds exclusivement en français.`;
   }
 });
 
+const SCENARIO_RESPONSE_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    title: { type: Type.STRING },
+    subtitle: { type: Type.STRING },
+    synopsis: { type: Type.STRING },
+    secretGmTruth: { type: Type.STRING },
+    sharedQuestGoal: { type: Type.STRING },
+    groupConcept: { type: Type.STRING },
+    openingHook: { type: Type.STRING },
+    openingStaging: {
+      type: Type.OBJECT,
+      properties: {
+        readAloudIntro: { type: Type.STRING },
+        gmSetupNotes: { type: Type.STRING },
+      },
+      required: ['readAloudIntro', 'gmSetupNotes'],
+    },
+    levelProgressionSummary: { type: Type.STRING },
+    keyLocations: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          name: { type: Type.STRING },
+          atmosphere: { type: Type.STRING },
+          visualDetails: { type: Type.STRING },
+          tacticalAndInteractions: { type: Type.STRING },
+          secrets: { type: Type.STRING },
+        },
+        required: ['name', 'atmosphere', 'visualDetails', 'tacticalAndInteractions', 'secrets'],
+      },
+    },
+    sessions: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          sessionNumber: { type: Type.INTEGER },
+          title: { type: Type.STRING },
+          estimatedHours: { type: Type.NUMBER },
+          objective: { type: Type.STRING },
+          sessionBriefing: { type: Type.STRING },
+          cliffhanger: { type: Type.STRING },
+          scenes: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                title: { type: Type.STRING },
+                durationMinutes: { type: Type.INTEGER },
+                sceneType: { type: Type.STRING },
+                locationName: { type: Type.STRING },
+                settingDescription: { type: Type.STRING },
+                readAloudText: { type: Type.STRING },
+                gmGuidance: { type: Type.STRING },
+                transitionGuide: { type: Type.STRING },
+                challengesAndTests: {
+                  type: Type.ARRAY,
+                  items: { type: Type.STRING },
+                },
+                encounters: { type: Type.STRING },
+                levelUpTrigger: { type: Type.STRING },
+              },
+              required: [
+                'title',
+                'durationMinutes',
+                'sceneType',
+                'locationName',
+                'settingDescription',
+                'readAloudText',
+                'gmGuidance',
+                'transitionGuide',
+                'challengesAndTests',
+                'encounters',
+              ],
+            },
+          },
+        },
+        required: [
+          'sessionNumber',
+          'title',
+          'estimatedHours',
+          'objective',
+          'sessionBriefing',
+          'scenes',
+          'cliffhanger',
+        ],
+      },
+    },
+    npcBriefs: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          name: { type: Type.STRING },
+          role: { type: Type.STRING },
+          factionOrAllegiance: { type: Type.STRING },
+          personality: { type: Type.STRING },
+          secret: { type: Type.STRING },
+          combatTactics: { type: Type.STRING },
+          suggestedLevel: { type: Type.INTEGER },
+        },
+        required: [
+          'name',
+          'role',
+          'factionOrAllegiance',
+          'personality',
+          'secret',
+          'combatTactics',
+          'suggestedLevel',
+        ],
+      },
+    },
+    endingsAndRewards: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          outcome: { type: Type.STRING },
+          description: { type: Type.STRING },
+          needsFollowUp: { type: Type.BOOLEAN },
+          followUpHook: { type: Type.STRING },
+        },
+        required: ['outcome', 'description', 'needsFollowUp', 'followUpHook'],
+      },
+    },
+  },
+  required: [
+    'title',
+    'subtitle',
+    'synopsis',
+    'secretGmTruth',
+    'sharedQuestGoal',
+    'groupConcept',
+    'openingHook',
+    'openingStaging',
+    'levelProgressionSummary',
+    'keyLocations',
+    'sessions',
+    'npcBriefs',
+    'endingsAndRewards',
+  ],
+};
+
 // 4. Générer le scénario complet pour MJ
 router.post('/generate-scenario', async (req: Request, res: Response) => {
   try {
@@ -462,6 +621,7 @@ router.post('/generate-scenario', async (req: Request, res: Response) => {
     const startLevel = Number(config.startLevel) || 1;
     const sessionCount = Math.max(1, Math.min(12, Number(config.sessionCount) || 2));
     const sessionDurationHours = Number(config.sessionDurationHours) || 3;
+    const variationSeed = config.variationSeed ? String(config.variationSeed) : '';
 
     const levelProgressionPrompt =
       config.hasLevelUp && Array.isArray(config.levelUps) && config.levelUps.length > 0
@@ -481,6 +641,7 @@ router.post('/generate-scenario', async (req: Request, res: Response) => {
 
     const prompt = `
 Rédige un scénario complet et directement jouable pour le Meneur de Jeu (Chroniques Oubliées).
+${variationSeed ? `IMPORTANT — Nouveau tirage demandé (variation #${variationSeed}) : propose un titre neuf, des péripéties renouvelées, des scènes et rebondissements différents tout en conservant les choix ci-dessous.` : ''}
 
 === PARAMÈTRES ===
 Univers : ${describeMode(mode, config.tharneaDominancePct)}
@@ -508,136 +669,113 @@ But commun de quête : ${config.sharedGoal || ''}
 Buts individuels des PJ :
 ${pjGoalsText}
 
-=== EXIGENCES STRUCTURELLES ===
-1. Produis EXACTEMENT ${sessionCount} séance(s) dans "sessions".
-2. Chaque séance doit contenir 3 à 5 scènes détaillées dont la somme des "durationMinutes" avoisine ${Math.round(sessionDurationHours * 60)} min.
-3. Chaque scène doit inclure : un texte d'ambiance prêt à lire aux joueurs ("readAloudText"), des instructions concrètes pour le MJ ("gmGuidance" avec secrets/indices), des tests Chroniques Oubliées précis avec caractéristiques (FOR/DEX/CON/INT/SAG/CHA) et DD ("challengesAndTests"), les rencontres ("encounters"), et si un passage de niveau correspond à ce moment, renseigne "levelUpTrigger".
-4. Inclus tous les PNJ importants dans "npcBriefs" (le Super Méchant, 1-2 lieutenants/accolytes nommés, des alliés/commanditaires et témoins clés) avec leur niveau suggéré cohérent avec la progression du groupe.
-5. Réponds exclusivement en français, avec un style immersif, clair et pratique pour le MJ.`;
+=== EXIGENCES STRUCTURELLES & RICHESSE MJ ===
+1. "openingStaging" (MISE EN SITUATION COMPLÈTE) :
+   - "readAloudIntro" : Un paragraphe immersif de 4 à 6 phrases à lire aux joueurs dès l'ouverture pour poser l'ambiance, le lieu de départ, l'urgence et la scène initiale.
+   - "gmSetupNotes" : Explications concrètes pour le MJ afin de lancer la partie (comment rassembler ou impliquer chaque PJ dès les premières minutes, quoi révéler tout de suite, et les premiers choix offerts aux joueurs).
+2. "keyLocations" (LIEUX DÉTAILLÉS — 3 à 6 lieux) :
+   - Pour chaque lieu : "atmosphere" (ambiance sonore, olfactive, lumineuse), "visualDetails" (descriptif détaillé des pièces, architecture, points d'intérêt visibles), "tacticalAndInteractions" (éléments interactifs, obstacles, pièges, couverts ou ressources utiles), et "secrets" (passages ou indices cachés avec DD).
+3. "sessions" : Produis EXACTEMENT ${sessionCount} séance(s), avec un "sessionBriefing" expliquant au MJ comment démarrer la séance et 3 à 5 scènes détaillées totalisant ~${Math.round(sessionDurationHours * 60)} min.
+4. SUR CHAQUE SCÈNE :
+   - "locationName" : Nom exact du lieu de la scène.
+   - "settingDescription" : Descriptif sensoriel et concret du décor (ce que les PJ voient, entendent, sentent en arrivant).
+   - "readAloudText" : Texte descriptif évocateur prêt à lire aux joueurs (3 à 5 phrases riches).
+   - "gmGuidance" : Conseils précis au MJ (attitude des PNJ, indices à lâcher, enjeux cachés).
+   - "transitionGuide" : PARAGRAPHE INTERMÉDIAIRE DE TRANSITION MJ ("Comment amener les PJ du point A au point B") — explique concrètement comment mener le groupe de cette scène vers la suivante (indices clés, scène charnière, événement déclencheur si les PJ hésitent, et Plan B si les joueurs ratent les jets).
+   - "challengesAndTests" : Tests Chroniques Oubliées précis (FOR/DEX/CON/INT/SAG/CHA + DD).
+   - "encounters" : Détail tactique des oppositions / dangers ou "Aucun combat (tension / social)".
+   - "levelUpTrigger" : À renseigner si un palier de niveau se déclenche à cet instant.
+5. "npcBriefs" : Tous les PNJ importants (Super Méchant, lieutenants, alliés, témoins/commanditaires) avec niveau suggéré cohérent.
+6. "endingsAndRewards" : Inclus au moins 3 issues possibles (Succès total, **Victoire partielle / Résultat mitigé nécessitant une quête secondaire**, Échec ou Rebondissement). Pour toute issue partielle ou laissant un fil ouvert, mets "needsFollowUp": true et décris dans "followUpHook" l'amorce concrète de la quête secondaire / suite à jouer !
+7. Réponds exclusivement en français, avec un style riche, concret et directement exploitable autour de la table.`;
 
     const data = await callGeminiJson<any>({
       systemInstruction:
-        'Tu es un auteur professionnel de campagnes de jeu de rôle Chroniques Oubliées. Tu structures chaque scénario avec précision mécanique (DD, tests, niveaux, timing de séance) et richesse narrative.',
+        'Tu es un auteur professionnel de campagnes de jeu de rôle Chroniques Oubliées. Tu rédiges des dossiers MJ complets, très descriptifs, avec des mises en situation claires, des transitions explicites de A à B pour guider le MJ, des lieux détaillés et des pistes de suites.',
       prompt,
       thinkingLevel: ThinkingLevel.MEDIUM,
       primaryTimeoutMs: 22000,
-      fallbackTimeoutMs: 40000,
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          title: { type: Type.STRING },
-          subtitle: { type: Type.STRING },
-          synopsis: { type: Type.STRING },
-          secretGmTruth: { type: Type.STRING },
-          sharedQuestGoal: { type: Type.STRING },
-          groupConcept: { type: Type.STRING },
-          openingHook: { type: Type.STRING },
-          levelProgressionSummary: { type: Type.STRING },
-          keyLocations: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                name: { type: Type.STRING },
-                atmosphere: { type: Type.STRING },
-                secrets: { type: Type.STRING },
-              },
-              required: ['name', 'atmosphere', 'secrets'],
-            },
-          },
-          sessions: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                sessionNumber: { type: Type.INTEGER },
-                title: { type: Type.STRING },
-                estimatedHours: { type: Type.NUMBER },
-                objective: { type: Type.STRING },
-                cliffhanger: { type: Type.STRING },
-                scenes: {
-                  type: Type.ARRAY,
-                  items: {
-                    type: Type.OBJECT,
-                    properties: {
-                      title: { type: Type.STRING },
-                      durationMinutes: { type: Type.INTEGER },
-                      sceneType: { type: Type.STRING },
-                      readAloudText: { type: Type.STRING },
-                      gmGuidance: { type: Type.STRING },
-                      challengesAndTests: {
-                        type: Type.ARRAY,
-                        items: { type: Type.STRING },
-                      },
-                      encounters: { type: Type.STRING },
-                      levelUpTrigger: { type: Type.STRING },
-                    },
-                    required: [
-                      'title',
-                      'durationMinutes',
-                      'sceneType',
-                      'readAloudText',
-                      'gmGuidance',
-                      'challengesAndTests',
-                      'encounters',
-                    ],
-                  },
-                },
-              },
-              required: ['sessionNumber', 'title', 'estimatedHours', 'objective', 'scenes', 'cliffhanger'],
-            },
-          },
-          npcBriefs: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                name: { type: Type.STRING },
-                role: { type: Type.STRING },
-                factionOrAllegiance: { type: Type.STRING },
-                personality: { type: Type.STRING },
-                secret: { type: Type.STRING },
-                combatTactics: { type: Type.STRING },
-                suggestedLevel: { type: Type.INTEGER },
-              },
-              required: [
-                'name',
-                'role',
-                'factionOrAllegiance',
-                'personality',
-                'secret',
-                'combatTactics',
-                'suggestedLevel',
-              ],
-            },
-          },
-          endingsAndRewards: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                outcome: { type: Type.STRING },
-                description: { type: Type.STRING },
-              },
-              required: ['outcome', 'description'],
-            },
-          },
-        },
-        required: [
-          'title',
-          'subtitle',
-          'synopsis',
-          'secretGmTruth',
-          'sharedQuestGoal',
-          'groupConcept',
-          'openingHook',
-          'levelProgressionSummary',
-          'keyLocations',
-          'sessions',
-          'npcBriefs',
-          'endingsAndRewards',
-        ],
-      },
+      fallbackTimeoutMs: 45000,
+      responseSchema: SCENARIO_RESPONSE_SCHEMA,
+    });
+
+    res.json(data);
+  } catch (err) {
+    handleApiError(res, err);
+  }
+});
+
+// 4bis. Générateur de suite / quête secondaire à partir d'un dénouement (notamment partiel)
+router.post('/generate-sequel', async (req: Request, res: Response) => {
+  try {
+    const {
+      previousScenario,
+      selectedOutcome = 'Victoire partielle',
+      selectedOutcomeDescription = '',
+      customFollowUpNote = '',
+      sessionCount = 1,
+      sessionDurationHours = 3,
+      mode = 'cof',
+      tharneaDominancePct = 50,
+      genreMix,
+    } = req.body || {};
+
+    if (!previousScenario?.title) {
+      return res.status(400).json({ error: 'Scénario parent manquant pour générer la suite.' });
+    }
+
+    const safeSessionCount = Math.max(1, Math.min(4, Number(sessionCount) || 1));
+    const safeHours = Math.max(1, Math.min(8, Number(sessionDurationHours) || 3));
+
+    const prevNpcsText = Array.isArray(previousScenario.npcBriefs)
+      ? previousScenario.npcBriefs
+          .map((n: any) => `- ${n.name} (${n.role}, Niv.${n.suggestedLevel}) : ${n.secret}`)
+          .join('\n')
+      : '';
+
+    const prevGoalsText = Array.isArray(previousScenario.pjGoals)
+      ? previousScenario.pjGoals
+          .map(
+            (g: any) =>
+              `- ${g.pjName} (${[g.raceLabel, g.profilLabel].filter(Boolean).join(' · ') || 'Aventurier'}) : ${g.personalGoal}`
+          )
+          .join('\n')
+      : '';
+
+    const prompt = `
+Rédige la SUITE DIRECTE / QUÊTE SECONDAIRE jouable d'un scénario Chroniques Oubliées suite à l'issue obtenue par les joueurs.
+
+=== CONTEXTE DU SCÉNARIO PRÉCÉDENT ===
+Univers : ${describeMode(mode, tharneaDominancePct)}
+${describeGenreMix(genreMix || previousScenario.genreMix)}
+Titre précédent : "${previousScenario.title}"
+Synopsis précédent : ${previousScenario.synopsis}
+Vérité secrète précédente : ${previousScenario.secretGmTruth}
+Groupe de PJ : ${previousScenario.groupConcept}
+Objectifs précédents des PJ :
+${prevGoalsText}
+PNJ notables déjà connus :
+${prevNpcsText}
+
+=== ISSUE QUI DÉCLENCHE CETTE SUITE / QUÊTE SECONDAIRE ===
+Résultat obtenu : ${selectedOutcome}
+Conséquences : ${selectedOutcomeDescription}
+${customFollowUpNote ? `Précisions / Éléments libres du MJ : "${customFollowUpNote}"` : ''}
+
+=== FORMAT DE LA SUITE DEMANDÉ ===
+- Format : ${safeSessionCount} séance(s) d'environ ${safeHours}h chacune.
+- Fais apparaître les conséquences directes du résultat partiel ou du dénouement précédent (ennemi en fuite, artefact incomplet, allié en danger, dette ou nouvelle menace révélée).
+- Fournis tous les détails requis au MJ : mise en situation d'ouverture ("openingStaging"), descriptifs détaillés des nouveaux lieux ("keyLocations"), briefing de séance ("sessionBriefing"), décor et texte à lire sur chaque scène, transitions explicites pour amener les PJ de A à B ("transitionGuide" + Plan B), tests Chroniques Oubliées avec DD, rencontres, PNJ de la suite (incluant les survivants/récurrents utiles et les nouveaux PNJ) et nouveaux dénouements (avec pistes éventuelles pour un épisode suivant).
+Réponds exclusivement en français.`;
+
+    const data = await callGeminiJson<any>({
+      systemInstruction:
+        'Tu es un auteur professionnel de campagnes Chroniques Oubliées. Tu crées des suites et quêtes secondaires cohérentes avec les conséquences exactes de la partie précédente, avec mises en situation, descriptions détaillées et transitions MJ claires de A à B.',
+      prompt,
+      thinkingLevel: ThinkingLevel.MEDIUM,
+      primaryTimeoutMs: 22000,
+      fallbackTimeoutMs: 45000,
+      responseSchema: SCENARIO_RESPONSE_SCHEMA,
     });
 
     res.json(data);
