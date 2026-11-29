@@ -165,6 +165,30 @@ function createDefaultLevelUps(
   });
 }
 
+const STORAGE_API_BASE_KEY = 'co_api_base_url_v1';
+
+function getInitialApiBaseUrl(): string {
+  if (typeof window !== 'undefined') {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const paramApi = params.get('api');
+      if (paramApi && /^https?:\/\//i.test(paramApi.trim())) {
+        const cleaned = paramApi.trim().replace(/\/+$/, '');
+        localStorage.setItem(STORAGE_API_BASE_KEY, cleaned);
+        return cleaned;
+      }
+      const saved = localStorage.getItem(STORAGE_API_BASE_KEY);
+      if (saved && /^https?:\/\//i.test(saved.trim())) {
+        return saved.trim().replace(/\/+$/, '');
+      }
+    } catch {}
+  }
+  const envUrl = (import.meta as any).env?.VITE_API_BASE_URL;
+  return typeof envUrl === 'string' && /^https?:\/\//i.test(envUrl.trim())
+    ? envUrl.trim().replace(/\/+$/, '')
+    : '';
+}
+
 export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreatorProps>(
   (
     {
@@ -252,6 +276,12 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
   const [showRawJson, setShowRawJson] = useState<boolean>(true);
 
   const [apiError, setApiError] = useState<string | null>(null);
+  const [apiBaseUrl, setApiBaseUrl] = useState<string>(() => getInitialApiBaseUrl());
+  const [apiUrlDraft, setApiUrlDraft] = useState<string>(() => getInitialApiBaseUrl());
+  const [showApiConfig, setShowApiConfig] = useState<boolean>(false);
+  const isStaticGithubHost =
+    typeof window !== 'undefined' &&
+    window.location.hostname.toLowerCase().endsWith('github.io');
 
   const undoStackRef = useRef<WorkspaceSnapshot[]>([]);
   const lastDebounceRef = useRef<{ key: string; ts: number }>({ key: '', ts: 0 });
@@ -571,8 +601,9 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
     setApiError(null);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const targetUrl = apiBaseUrl ? `${apiBaseUrl}${url}` : url;
     try {
-      const resp = await fetch(url, {
+      const resp = await fetch(targetUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -580,6 +611,12 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
+        if (resp.status === 405 || (isStaticGithubHost && !apiBaseUrl && resp.status === 404)) {
+          setShowApiConfig(true);
+          throw new Error(
+            "Hébergement statique détecté (erreur 405) : GitHub Pages n'exécute pas le serveur Node/IA. Ouvrez l'application depuis l'URL hébergée avec serveur pour la génération IA, ou renseignez l'URL d'un serveur API ci-dessous."
+          );
+        }
         throw new Error(data?.error || `Erreur serveur (${resp.status})`);
       }
       return data as T;
@@ -1480,6 +1517,60 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
           </ol>
         </nav>
       </div>
+
+      {/* Bandeau info hébergement statique (GitHub Pages) sans serveur API connecté */}
+      {(isStaticGithubHost || showApiConfig) && !apiBaseUrl && (
+        <div className="rounded-xl border border-amber-500/40 bg-amber-950/30 p-3.5 text-xs text-amber-100 space-y-2.5 no-print">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="space-y-0.5">
+              <p className="font-bold text-amber-200">
+                Mode consultation locale (GitHub Pages sans serveur IA)
+              </p>
+              <p className="text-[11px] text-amber-200/85">
+                L’interface, vos scénarios enregistrés et l’export PDF fonctionnent ici. Pour générer ou adapter des scénarios par IA (sinon erreur 405), utilisez l’URL de l’application avec serveur ou connectez un serveur API :
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowApiConfig((v) => !v)}
+              className="px-2.5 py-1 rounded-md border border-amber-400/50 bg-amber-900/40 hover:bg-amber-900/70 text-[11px] font-semibold cursor-pointer shrink-0"
+            >
+              {showApiConfig ? 'Masquer' : 'Configurer un serveur API'}
+            </button>
+          </div>
+          {showApiConfig && (
+            <div className="flex flex-col sm:flex-row gap-2 pt-1">
+              <input
+                type="url"
+                value={apiUrlDraft}
+                onChange={(e) => setApiUrlDraft(e.target.value)}
+                placeholder="https://mon-serveur-scenarios.exemple.com"
+                className="flex-1 px-3 py-1.5 rounded-lg bg-[var(--co-inset)] border border-[var(--co-border)] text-xs text-[var(--co-text)]"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const cleaned = apiUrlDraft.trim().replace(/\/+$/, '');
+                  if (cleaned && !/^https?:\/\//i.test(cleaned)) {
+                    onShowToast('L’URL du serveur doit commencer par http:// ou https://');
+                    return;
+                  }
+                  setApiBaseUrl(cleaned);
+                  try {
+                    if (cleaned) localStorage.setItem(STORAGE_API_BASE_KEY, cleaned);
+                    else localStorage.removeItem(STORAGE_API_BASE_KEY);
+                  } catch {}
+                  setApiError(null);
+                  onShowToast(cleaned ? 'Serveur API enregistré.' : 'URL serveur réinitialisée.');
+                }}
+                className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#1a1208] text-xs font-bold cursor-pointer shrink-0"
+              >
+                Enregistrer
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Affichage des erreurs API */}
       {apiError && (
