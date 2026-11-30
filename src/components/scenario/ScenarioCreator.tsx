@@ -167,8 +167,23 @@ function createDefaultLevelUps(
 
 const STORAGE_API_BASE_KEY = 'co_api_base_url_v1';
 
+function unwrapGoogleRedirectUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  try {
+    const parsed = new URL(trimmed);
+    if (/^(www\.)?google\.[a-z.]+$/i.test(parsed.hostname) && parsed.pathname === '/url') {
+      const target = parsed.searchParams.get('q') || parsed.searchParams.get('url');
+      if (target && /^https?:\/\//i.test(target.trim())) {
+        return target.trim().replace(/\/+$/, '');
+      }
+    }
+  } catch {}
+  return trimmed.replace(/\/+$/, '');
+}
+
 function isAiStudioProxyHost(url: string): boolean {
-  return /^https?:\/\/ais-(dev|pre)-[^/]+\.run\.app/i.test(url.trim());
+  const unwrapped = unwrapGoogleRedirectUrl(url);
+  return /^https?:\/\/ais-(dev|pre)-[^/]+\.run\.app/i.test(unwrapped);
 }
 
 function getInitialApiBaseUrl(): string {
@@ -177,7 +192,7 @@ function getInitialApiBaseUrl(): string {
       const params = new URLSearchParams(window.location.search);
       const paramApi = params.get('api');
       if (paramApi && /^https?:\/\//i.test(paramApi.trim())) {
-        const cleaned = paramApi.trim().replace(/\/+$/, '');
+        const cleaned = unwrapGoogleRedirectUrl(paramApi);
         if (!isAiStudioProxyHost(cleaned)) {
           localStorage.setItem(STORAGE_API_BASE_KEY, cleaned);
           return cleaned;
@@ -185,8 +200,8 @@ function getInitialApiBaseUrl(): string {
       }
       const saved = localStorage.getItem(STORAGE_API_BASE_KEY);
       if (saved && /^https?:\/\//i.test(saved.trim())) {
-        const cleaned = saved.trim().replace(/\/+$/, '');
-        if (isAiStudioProxyHost(cleaned)) {
+        const cleaned = unwrapGoogleRedirectUrl(saved);
+        if (isAiStudioProxyHost(cleaned) || /google\.com\/url/i.test(saved)) {
           localStorage.removeItem(STORAGE_API_BASE_KEY);
           return '';
         }
@@ -196,7 +211,7 @@ function getInitialApiBaseUrl(): string {
   }
   const envUrl = (import.meta as any).env?.VITE_API_BASE_URL;
   return typeof envUrl === 'string' && /^https?:\/\//i.test(envUrl.trim())
-    ? envUrl.trim().replace(/\/+$/, '')
+    ? unwrapGoogleRedirectUrl(envUrl)
     : '';
 }
 
@@ -1594,12 +1609,13 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
                 <button
                   type="button"
                   onClick={() => {
-                    const cleaned = apiUrlDraft.trim().replace(/\/+$/, '');
+                    const cleaned = unwrapGoogleRedirectUrl(apiUrlDraft);
                     if (cleaned && !/^https?:\/\//i.test(cleaned)) {
                       onShowToast('L’URL du serveur doit commencer par http:// ou https://');
                       return;
                     }
                     if (cleaned && isAiStudioProxyHost(cleaned)) {
+                      setApiUrlDraft(cleaned);
                       setApiError(
                         'Cette adresse AI Studio (ais-dev / ais-pre) est protégée par votre compte Google : elle ne peut pas servir d’API depuis GitHub Pages (cela déclenche « Failed to fetch »). Ouvrez plutôt cette adresse directement dans un nouvel onglet pour utiliser l’application complète.'
                       );
@@ -1622,14 +1638,14 @@ export const ScenarioCreator = forwardRef<ScenarioCreatorHandle, ScenarioCreator
                 <p className="text-[11px] text-amber-200">
                   Astuce : ouvrez directement{' '}
                   <a
-                    href={apiUrlDraft.trim()}
+                    href={unwrapGoogleRedirectUrl(apiUrlDraft)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline font-bold text-white"
                   >
-                    {apiUrlDraft.trim()}
+                    {unwrapGoogleRedirectUrl(apiUrlDraft)}
                   </a>{' '}
-                  dans un onglet au lieu de le coller ici.
+                  dans un onglet (et installez l’appli depuis là-bas) au lieu de la coller ici.
                 </p>
               )}
             </div>
