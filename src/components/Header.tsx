@@ -142,7 +142,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Zone 3 : Actions de l'atelier */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {savedCount > 0 && (
             <button
               type="button"
